@@ -1,0 +1,76 @@
+root: "D:\\Language\\Germany"   # thư mục gốc của dự án này, KHÔNG đọc/ghi ngoài đây
+language: german
+variety: "de-DE"
+level_scale: [A1, A2, B1, B2, C1]
+timezone: "Asia/Ho_Chi_Minh"
+week_starts_on: monday
+
+levels:              # mức hiện tại của TỪNG kỹ năng
+  grammar: A1       # người học mới bắt đầu, sửa tay nếu đã có nền
+  vocabulary: A1
+  reading: A1
+  writing: A1
+  listening: A1
+  speaking: A1
+
+weekly_plan:
+  minutes_per_day: 60          # tổng thời gian học mỗi ngày người dùng có
+  min_daily_writing_sentences: 3
+
+grammar:
+  active_after_fails: 2        # sai từ lần thứ 2 thì ACTIVE
+  fixed_after_weeks_clean: 4   # 4 tuần không tái phạm (hình thái ổn định chậm hơn tiếng Anh)
+  fixed_min_exercise_accuracy: 0.9
+  fixed_min_passes: 2          # đúng bài tập ít nhất 2 lần, cách nhau >= 7 ngày
+  priority:
+    w_fail_30d: 2
+    w_fail_7d: 3
+    bonus_reopened: 5
+    bonus_severity2: 2
+    penalty_clean_14d: 3
+  weekly_top_n: 3
+  promote:
+    max_active_items: 5
+    min_exercise_accuracy: 0.8
+    consecutive_weeks: 3
+
+vocabulary:
+  leitner_intervals_days: [1, 3, 7, 14, 30]   # ngăn 1..5
+  weekly_new_words_max: 10
+  promote_targets:             # số từ "dùng được" cần có để đủ điều kiện lên cấp
+    A1: 150
+    A2: 350
+    B1: 700
+    B2: 1200
+  consecutive_weeks: 3
+
+reading:
+  ok_unknown_word_ratio: [0.02, 0.05]   # bài vừa sức khi từ lạ trong khoảng này
+  promote_min_accuracy: 0.8
+  promote_consecutive_texts: 3
+  easy_unknown_ratio: 0.02
+  weekly_texts: 2
+
+writing:
+  dimensions: [grammar, vocabulary, naturalness, clarity, logic, cohesion]
+  score_scale: [1, 4]
+  good_score: 3                         # >= 3 coi là ổn
+  good_streak_sessions: 3               # ổn 3 buổi liền thì giảm thời gian
+  recurring_issue_sessions: 2           # vấn đề xuất hiện ở 2 buổi liền = "lặp"
+  promote_min_score: 3
+  promote_window_sessions: 5
+  errors_per_100_words_max:             # ngưỡng lỗi/100 từ để lên cấp
+    A1: 15
+    A2: 12
+    B1: 8
+    B2: 5
+
+listening:
+  promote_main_idea_min: 70             # % hiểu ý chính, không phụ đề
+  promote_consecutive_sessions: 3
+
+speaking:
+  promote_min_score: 3
+  promote_window_sessions: 4
+
+

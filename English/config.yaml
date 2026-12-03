@@ -1,0 +1,97 @@
+root: D:\Language\English
+timezone: Asia/Ho_Chi_Minh
+week_starts_on: monday
+levels:
+  grammar: A2
+  vocabulary: A2
+  reading: A2
+  writing: A2
+  listening: A1
+  speaking: A1
+weekly_plan:
+  minutes_per_day: 60
+  min_daily_writing_sentences: 3
+  level_weight: 2
+  weakness_weight: 1
+  minimum_minutes_per_skill: 1
+grammar:
+  active_after_fails: 2
+  fixed_after_weeks_clean: 4
+  fixed_min_exercise_accuracy: 0.9
+  fixed_min_passes: 2
+  pass_spacing_days: 7
+  priority:
+    w_fail_30d: 2
+    w_fail_7d: 3
+    bonus_reopened: 5
+    bonus_severity2: 2
+    penalty_clean_14d: 3
+  weekly_top_n: 3
+  vocab_top_n: 5
+  promote:
+    max_active_items: 5
+    min_exercise_accuracy: 0.8
+    consecutive_weeks: 3
+vocabulary:
+  leitner_intervals_days:
+  - 1
+  - 3
+  - 7
+  - 14
+  - 30
+  weekly_new_words_max: 10
+  promote_targets:
+    A1: 150
+    A2: 300
+    B1: 600
+    B2: 1000
+  consecutive_weeks: 3
+  usable_box: 3
+  state_due_limit: 5
+reading:
+  ok_unknown_word_ratio:
+  - 0.02
+  - 0.05
+  promote_min_accuracy: 0.8
+  promote_consecutive_texts: 3
+  easy_unknown_ratio: 0.02
+  weekly_texts: 2
+  recent_texts: 5
+writing:
+  dimensions:
+  - grammar
+  - vocabulary
+  - naturalness
+  - clarity
+  - logic
+  - cohesion
+  score_scale:
+  - 1
+  - 4
+  good_score: 3
+  good_streak_sessions: 3
+  recurring_issue_sessions: 2
+  promote_min_score: 3
+  promote_window_sessions: 5
+  errors_per_100_words_max:
+    A1: 12
+    A2: 9
+    B1: 6
+    B2: 4
+  recent_sessions: 5
+  state_issues_limit: 5
+  sentence_exercise_minutes: 10
+  paragraph_exercise_minutes: 25
+listening:
+  promote_main_idea_min: 70
+  promote_consecutive_sessions: 3
+  remind_after_days: 3
+speaking:
+  promote_min_score: 3
+  promote_window_sessions: 4
+system:
+  backup_keep: 14
+  watch_quiet_seconds: 3
+  watch_poll_seconds: 1
+  state_word_limit: 350
+  max_report_words: 650

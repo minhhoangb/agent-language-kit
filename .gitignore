@@ -1,0 +1,56 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Learner/runtime files, regenerated locally
+English/data/
+Germany/data/
+Spanish/data/
+English/progress/
+Germany/progress/
+Spanish/progress/
+English/inbox.txt
+Germany/inbox.txt
+Spanish/inbox.txt
+**/state.md
+*.xlsx
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# Disposable test/audit output; keep source tests
+.test_tmp/
+test_tmp/
+edge_tmp/
+recovery_tmp/
+language_test_tmp/
+pytest_cache/
+/_audit_summary_tmp_*/
+/_launcher_review_*/
+/_review_issue_*/
+/english_audit_*/
+/german_audit_*/
+/spanish_audit_*/
+/docs/maintenance/
+
+# Development history only; retain canonical specs used for data formats.
+/docs/superpowers/
+/English/docs/implementation-plan.md
+/Germany/docs/implementation-plan.md
+/Germany/docs/progress.md
+/Germany/docs/archive/
+/Spanish/docs/implementation-plan.md
+/Spanish/docs/verification.md
+/Spanish/docs/archive/
+
+# Local credentials
+.env
+.env.*
+!.env.example

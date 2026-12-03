@@ -1,0 +1,115 @@
+root: D:\Language\Germany
+language: german
+variety: de-DE
+level_scale:
+- A1
+- A2
+- B1
+- B2
+- C1
+timezone: Asia/Ho_Chi_Minh
+week_starts_on: monday
+levels:
+  grammar: A1
+  vocabulary: A1
+  reading: A1
+  writing: A1
+  listening: A1
+  speaking: A1
+weekly_plan:
+  minutes_per_day: 60
+  min_daily_writing_sentences: 3
+  listening_min_minutes: 10
+  speaking_min_minutes: 5
+  writing_min_minutes: 5
+  allocation_level_weight: 2
+  allocation_score_weight: 1
+grammar:
+  active_after_fails: 2
+  fixed_after_weeks_clean: 4
+  fixed_min_exercise_accuracy: 0.9
+  fixed_min_passes: 2
+  priority:
+    w_fail_30d: 2
+    w_fail_7d: 3
+    bonus_reopened: 5
+    bonus_severity2: 2
+    penalty_clean_14d: 3
+  weekly_top_n: 3
+  promote:
+    max_active_items: 5
+    min_exercise_accuracy: 0.8
+    consecutive_weeks: 3
+  pass_spacing_days: 7
+  fail_window_days: 30
+  recent_fail_days: 7
+  clean_penalty_days: 14
+  weekly_vocab_top_n: 5
+vocabulary:
+  leitner_intervals_days:
+  - 1
+  - 3
+  - 7
+  - 14
+  - 30
+  weekly_new_words_max: 10
+  promote_targets:
+    A1: 150
+    A2: 350
+    B1: 700
+    B2: 1200
+  consecutive_weeks: 3
+  due_top_n: 5
+  forgotten_top_n: 5
+  usable_box: 3
+reading:
+  ok_unknown_word_ratio:
+  - 0.02
+  - 0.05
+  promote_min_accuracy: 0.8
+  promote_consecutive_texts: 3
+  easy_unknown_ratio: 0.02
+  weekly_texts: 2
+writing:
+  dimensions:
+  - grammar
+  - vocabulary
+  - naturalness
+  - clarity
+  - logic
+  - cohesion
+  score_scale:
+  - 1
+  - 4
+  good_score: 3
+  good_streak_sessions: 3
+  recurring_issue_sessions: 2
+  promote_min_score: 3
+  promote_window_sessions: 5
+  errors_per_100_words_max:
+    A1: 15
+    A2: 12
+    B1: 8
+    B2: 5
+  issues_top_n: 5
+  old_errors_top_n: 5
+  exercise_short_minutes: 10
+  exercise_medium_minutes: 25
+listening:
+  promote_main_idea_min: 70
+  promote_consecutive_sessions: 3
+speaking:
+  promote_min_score: 3
+  promote_window_sessions: 4
+system:
+  backup_keep: 14
+  watch_quiet_seconds: 3
+  watch_poll_seconds: 1
+  state_max_words: 349
+  report_max_words: 600
+analysis:
+  recent_sessions: 5
+  recent_display: 3
+  week_days: 7
+  month_days: 28
+  listening_warning_days: 3

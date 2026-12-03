@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+data/
+*/A1/state.md
+*/A2/state.md
+*/B1/state.md
+*/B2/state.md
+*/C1/state.md
+*.xlsx

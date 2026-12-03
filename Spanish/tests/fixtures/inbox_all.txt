@@ -1,0 +1,20 @@
+# Dữ liệu mẫu thử nghiệm; không dán vào DB học thật nếu không muốn lưu.
+@date 2026-11-01
+VOCAB | la canción | noun | bài hát | Escucho la canción. | A1 | listening | la canción (f)
+ERR | grammar | G-SER-ESTAR | soy cansado | estoy cansado | Estoy cansado. | 1 | writing
+ERR | vocab | V-WRONGWORD | la musica | la canción | Escucho la canción. | 1 | writing
+WRITE | 60 | 6 | 15 | grammar=2,vocabulary=3,naturalness=2,clarity=3,logic=3,cohesion=2 | grammar | same | empezar
+ISSUE | clarity | ý dài, thiếu ví dụ | open
+READ | El niño y el árbol | A1 | 100 | 2 | main=2/2,detail=1/2,infer=0/1,context=1/1 | árbol,niño
+LISTEN | Podcast español | 10 | A1 | 75 | 50 | 20 | none | ñ, j, r
+SPEAK | Mi familia | 5 | 2 | 2 | 3 | tự ghi âm
+TEST | writing | A1 | fail | luyện thêm
+@date 2026-11-02
+ERR | grammar | G-SER-ESTAR | es triste | está triste | Está triste. | 2 | writing
+VTEST | la canción | recognize | pass
+VTEST | la canción | use | pass
+EXERCISE | grammar | G-SER-ESTAR | 9 | 10
+@date 2026-11-09
+PASS | G-SER-ESTAR | exercise
+ERR | grammar | G-TENSE-PRESENT | x | y | ejemplo | 1
+WRITE | không phải số | 3 | 5 | grammar=2 | grammar | same
