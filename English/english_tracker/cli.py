@@ -1,6 +1,6 @@
 """Giao diện dòng lệnh tiếng Việt; nghiệp vụ nằm trong package."""
 import argparse
-from contextlib import closing
+from contextlib import closing, nullcontext
 import importlib.util
 import sqlite3
 import sys
@@ -8,7 +8,8 @@ import tempfile
 import time
 import warnings
 from pathlib import Path
-from .config import initialize, load_config
+from .config import initialize, load_config, refresh_config
+from .coordination import coordinated, project_lock, ProjectBusy
 from .db import connect
 from .utils import SKILLS, LEVELS, atomic_write, local_today
 
@@ -50,17 +51,22 @@ def write_states(cfg, db, today, skill):
         print(text)
 
 
+@coordinated
 def run_ingest(cfg, db, today):
     from .inbox import ingest
     from .backup import backup
     from .export_excel import export_all
-    backup(cfg, db, today)
-    result = ingest(cfg, db, today)
-    print('Đã thêm: ' + (', '.join(f'{k}: {v}' for k, v in result['added'].items()) or '0'))
-    print(f'Dòng lỗi: {result["errors"]}; đã có, bỏ qua: {result["duplicates"]}')
-    if result['errors']: print('Sửa dòng còn lại trong inbox.txt; xem data/inbox_errors.txt để biết lý do.')
-    for message in result['messages'] + export_all(cfg, db): print(message)
-    return result
+    from .levels import recover_pending
+    refresh_config(cfg)
+    with closing(connect(cfg)) if db is None else nullcontext(db) as active_db:
+        recover_pending(cfg, active_db)
+        backup(cfg, active_db, today)
+        result = ingest(cfg, active_db, today)
+        print('Đã thêm: ' + (', '.join(f'{k}: {v}' for k, v in result['added'].items()) or '0'))
+        print(f'Dòng lỗi: {result["errors"]}; đã có, bỏ qua: {result["duplicates"]}')
+        if result['errors']: print('Sửa dòng còn lại trong inbox.txt; xem data/inbox_errors.txt để biết lý do.')
+        for message in result['messages'] + export_all(cfg, active_db): print(message)
+        return result
 
 
 def file_signature(path):
@@ -68,7 +74,7 @@ def file_signature(path):
     return info.st_mtime_ns, info.st_size
 
 
-def watch(cfg, db, clock=time.monotonic, sleep=time.sleep):
+def watch(cfg, db=None, clock=time.monotonic, sleep=time.sleep):
     path = Path(cfg['root']) / 'inbox.txt'
     observed = None; processed = None; changed = clock()
     print('Đang theo dõi inbox.txt; lưu file rồi chờ đủ thời gian ổn định. Nhấn Ctrl+C để thoát.')
@@ -78,9 +84,13 @@ def watch(cfg, db, clock=time.monotonic, sleep=time.sleep):
             now = clock()
             if signature != observed: observed, changed = signature, now
             if signature != processed and now - changed >= cfg['system']['watch_quiet_seconds']:
-                result = run_ingest(cfg, db, local_today(cfg))
-                processed = result['inbox_signature']
-                if processed is not None: observed = processed
+                try:
+                    result = run_ingest(cfg, db, local_today(cfg))
+                except ProjectBusy as exc:
+                    print(str(exc))
+                else:
+                    processed = result['inbox_signature']
+                    if processed is not None: observed = processed
             sleep(cfg['system']['watch_poll_seconds'])
     except KeyboardInterrupt:
         print('\nĐã dừng theo dõi; dữ liệu được giữ nguyên.')
@@ -134,43 +144,57 @@ def main(argv=None):
         with warnings.catch_warnings(record=True) as notices:
             warnings.simplefilter('always'); cfg = load_config(args.config)
         for warning in notices: print('Cảnh báo: ' + str(warning.message))
-        if args.command == 'doctor': return max(doctor(cfg), int(bool(notices)))
-        today = local_today(cfg)
-        with closing(connect(cfg)) as db:
-            from .levels import recover_pending, change_level
-            recover_pending(cfg, db)
-            if args.command == 'context':
-                from .context import create_context
-                print('Đã tạo context: ' + str(create_context(cfg, db, today, args.skill)))
-                return 0
-            if args.command == 'ingest': run_ingest(cfg, db, today); return 0
-            if args.command == 'watch': return watch(cfg, db)
-            if args.command == 'status': return status(cfg, db, today)
-            if args.command == 'state': write_states(cfg, db, today, args.skill); return 0
-            if args.command == 'backup':
-                from .backup import backup
-                print('Đã sao lưu: ' + str(backup(cfg, db, today, force=True))); return 0
-            if args.command == 'export':
-                from .export_excel import export_all
-                print('\n'.join(export_all(cfg, db)) or 'Chưa có dữ liệu để xuất.'); return 0
-            if args.command in ('plan','report'):
-                from .reports import weekly_plan, monthly_report
-                with db: print(weekly_plan(cfg, db, today) if args.command=='plan' else monthly_report(cfg, db, today, args.month, args.level))
-                return 0
-            from .modules import available_modules, refresh_modules
-            with db: refresh_modules(cfg, db, today)
-            if args.command == 'check-level':
-                if cfg['levels'][args.skill] == 'C1': print('Đã đạt C1, mức cao nhất được theo dõi.'); return 0
-                checks = available_modules(cfg, db, today)[args.skill].eligibility()
-                for name, passed, detail in checks: print(f'{"Đạt" if passed else "Chưa đạt"}: {name}: {detail}')
-                print('Đủ điều kiện làm bài kiểm tra.' if all(c[1] for c in checks) else 'Tiếp tục luyện các điều kiện chưa đạt.')
-                return 0
-            if args.command in ('promote','demote'):
-                change_level(cfg, db, today, args.skill, args.command=='promote', getattr(args,'test_passed',False), input)
-                return 0
+        if args.command == 'watch': return watch(cfg)
+        if args.command in ('promote', 'demote'):
+            # Open/migrate under the lock, then let change_level release it for y/n.
+            with project_lock(cfg['root']):
+                refresh_config(cfg)
+                db = connect(cfg)
+            with closing(db):
+                from .levels import change_level
+                change_level(cfg, db, local_today(cfg), args.skill, args.command == 'promote', getattr(args, 'test_passed', False), input)
+            return 0
+        return execute(cfg, args, notices)
+    except ProjectBusy as exc:
+        print(str(exc), file=sys.stderr); return 1
     except sqlite3.Error as exc:
         print(f'Không mở/ghi được DB: {exc}. Giữ inbox; kiểm tra data/backups để khôi phục.', file=sys.stderr); return 1
     except (ValueError, OSError, UnicodeError, EOFError) as exc:
         print(f'Chưa hoàn tất: {exc}. Dòng inbox chưa dọn sẽ được nhận lại an toàn.', file=sys.stderr); return 1
     except KeyboardInterrupt:
         print('\nĐã dừng; dòng chưa xử lý vẫn nằm trong inbox.'); return 0
+
+
+@coordinated
+def execute(cfg, args, notices):
+    refresh_config(cfg)
+    if args.command == 'doctor': return max(doctor(cfg), int(bool(notices)))
+    today = local_today(cfg)
+    with closing(connect(cfg)) as db:
+        from .levels import recover_pending, change_level
+        recover_pending(cfg, db)
+        if args.command == 'context':
+            from .context import create_context
+            print('Đã tạo context: ' + str(create_context(cfg, db, today, args.skill)))
+            return 0
+        if args.command == 'ingest': run_ingest(cfg, db, today); return 0
+        if args.command == 'status': return status(cfg, db, today)
+        if args.command == 'state': write_states(cfg, db, today, args.skill); return 0
+        if args.command == 'backup':
+            from .backup import backup
+            print('Đã sao lưu: ' + str(backup(cfg, db, today, force=True))); return 0
+        if args.command == 'export':
+            from .export_excel import export_all
+            print('\n'.join(export_all(cfg, db)) or 'Chưa có dữ liệu để xuất.'); return 0
+        if args.command in ('plan','report'):
+            from .reports import weekly_plan, monthly_report
+            with db: print(weekly_plan(cfg, db, today) if args.command=='plan' else monthly_report(cfg, db, today, args.month, args.level))
+            return 0
+        from .modules import available_modules, refresh_modules
+        with db: refresh_modules(cfg, db, today)
+        if args.command == 'check-level':
+            if cfg['levels'][args.skill] == 'C1': print('Đã đạt C1, mức cao nhất được theo dõi.'); return 0
+            checks = available_modules(cfg, db, today)[args.skill].eligibility()
+            for name, passed, detail in checks: print(f'{"Đạt" if passed else "Chưa đạt"}: {name}: {detail}')
+            print('Đủ điều kiện làm bài kiểm tra.' if all(c[1] for c in checks) else 'Tiếp tục luyện các điều kiện chưa đạt.')
+            return 0

@@ -47,6 +47,7 @@ are study budgets, not extra chats. Only assessed exercises create READ results.
 
 - SQLite `data/english.db` is authoritative; Excel is export-only. A locked workbook must not invalidate ingestion.
 - Use transactions, atomic writes, and SQLite backup APIs. Archive processed records before removing inbox lines; retain invalid records and their effective dates. Preserve deduplication and pending-cleanup receipts across crashes/day changes.
+- Preserve the project OS lock across complete command lifecycles, including recovery, backups, archive/inbox writes, receipt cleanup and generated outputs. Never hold it across level-confirmation input or watch idle waits. See `docs/process-coordination.md`; low-level ingestion callers supply current config and level recovery, while `cli.run_ingest` coordinates the complete lifecycle.
 - Never delete or rewrite learner files, custom prompts/cards/references, or history without explicit authorization. `init` creates missing files only. Preserve historical eligibility and recoverable level changes.
 - `initialize(root)` rejects an existing local config pointing elsewhere before creating files or opening a DB. CLI `init --root` selects that root and its local config; without `--root`, the selected config's root remains authoritative, including intentional external datasets. Relative config roots resolve against the config directory.
 - Promotion requires `--test-passed` and interactive y/n; demotion requires y/n. Never change levels automatically.

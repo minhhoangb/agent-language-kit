@@ -4,8 +4,10 @@ import sqlite3
 import tempfile
 from contextlib import closing
 from pathlib import Path
+from .coordination import coordinated
 
 
+@coordinated
 def backup(cfg, db, today, force=False):
     folder = Path(cfg['root']) / 'data/backups'
     folder.mkdir(parents=True, exist_ok=True)

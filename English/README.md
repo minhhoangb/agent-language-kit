@@ -198,6 +198,7 @@ check-level only suggests eligibility for a test. promote requires the flag and 
 
 ## 6. Troubleshooting and recovery
 
+- **Another command is processing this project:** wait for it to finish, then retry. Each import, backup, recovery, or generated-output command uses a project OS lock. `watch` releases it between imports and retries contention automatically. Level-change confirmation does not hold the lock; if the level changed while you answered, run the command again. Restart existing watchers after upgrading. The persistent `data/.tracker.lock` file is normal; do not delete it. See [process coordination](docs/process-coordination.md) for command boundaries and regression coverage.
 - **Python is missing or opens Microsoft Store:** use `py -3`, `tracker.cmd`, or the actual Python path in section 1. Disable the Microsoft Store Python aliases if you want to use `python` in Terminal.
 - **Missing dependencies:** run `python -m pip install -r requirements.txt` with the interpreter used by the tracker. Prepare installation packages beforehand for an offline computer.
 - **Invalid configuration:** check the key named in the warning. Edit YAML in Notepad; compare defaults in english_tracker/config.py if needed. Run doctor afterward.

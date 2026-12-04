@@ -92,8 +92,15 @@ def load_config(path):
     return cfg
 
 
-def initialize(root):
-    root = Path(root).resolve()
+def refresh_config(cfg):
+    """Reload only after acquiring the selected root's lock."""
+    fresh = load_config(cfg['_path'])
+    if Path(fresh['root']).resolve() != Path(cfg['root']).resolve():
+        raise ValueError('root trong cấu hình đã thay đổi; chạy lại lệnh để chọn đúng dự án.')
+    cfg.update(fresh)
+
+
+def _initial_config(root):
     config = root / 'config.yaml'
     cfg = load_config(config) if config.exists() else None
     if cfg is not None and Path(cfg['root']).resolve() != root:
@@ -103,6 +110,20 @@ def initialize(root):
             'nếu muốn dùng dataset đã cấu hình, chạy init không có --root. '
             'Cấu hình hiện có được giữ nguyên.'
         )
+    return cfg
+
+
+def initialize(root):
+    from .coordination import project_lock
+    root = Path(root).resolve()
+    _initial_config(root)  # Reject a copied config before creating even the lock file.
+    with project_lock(root):
+        return _initialize(root)
+
+
+def _initialize(root):
+    cfg = _initial_config(root)
+    config = root / 'config.yaml'
     root.mkdir(parents=True, exist_ok=True)
     for folder in ('data/inbox_archive', 'data/backups', 'reference/rubrics', 'prompts', 'progress', 'tests'):
         (root / folder).mkdir(parents=True, exist_ok=True)
@@ -118,7 +139,8 @@ def initialize(root):
         atomic_write(root / 'inbox.txt', '')
     from .resources import install_resources
     install_resources(root)
+    from contextlib import closing
     from .db import connect
-    with connect(cfg):
+    with closing(connect(cfg)):
         pass
     return cfg

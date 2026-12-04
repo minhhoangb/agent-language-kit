@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from .coordination import coordinated
 from .db import insert
 from .utils import SKILLS, LEVELS, DIMENSIONS, atomic_write, digest
 
@@ -139,6 +140,7 @@ def dispatch(cfg, db, rows, today):
                 module.ingest([row])
 
 
+@coordinated
 def ingest(cfg, db, today):
     root = Path(cfg['root']); path = root / 'inbox.txt'
     original = path.read_bytes()
