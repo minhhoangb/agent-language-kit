@@ -42,6 +42,8 @@ English/
 
 Each skill has its own level in config. `init` creates missing directories, config, inbox, references/templates, and DB; never overwrite existing files. Generate state only in the current-level directory; export Excel for every level with data. Retain old levels and unknown learner cards/readings/files.
 
+`initialize(root)` must reject an existing `root/config.yaml` whose resolved root differs from the initialization directory, before any file creation or DB connection. Report both paths; never rewrite the config silently. CLI `init --root PATH` selects that directory and its local config, taking precedence over `--config`. Without `--root`, use the selected config's root, or the config's parent directory if it is missing. Keep intentional external config/dataset selection working. Relative config roots resolve against the config directory, independently of the working directory.
+
 Keep all thresholds, weights, intervals, and operational settings in config with defaults in `english_tracker/config.py`. Missing/invalid safe settings warn and use defaults. An unsafe/missing root stops rather than writing to an unintended location. Canonical complete defaults are in the code and installed YAML; core defaults are:
 
 | Setting | Default |

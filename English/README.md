@@ -82,6 +82,8 @@ You can also use `tracker.cmd`, which discovers Python automatically:
 
 If you move the project, change `root` in config.yaml to the new English directory, keeping quotes and using forward slashes, for example `root: "E:/English"`. Do not edit root just to change levels; use promote/demote. The init command preserves existing files and creates any missing directories among the 30 skill/level combinations.
 
+For `init`, `--root PATH` selects the directory and its own `config.yaml`, taking precedence over `--config`. If that existing configuration points to another root, initialization stops before creating files or opening a DB; it never rewrites the configuration. Without `--root`, `init` uses the selected configuration's `root`, or its parent directory if the configuration is missing. External configurations and datasets remain supported: `--config PATH init` intentionally selects that configured dataset. A relative `root` is resolved against the configuration's directory. After copying a project, check its `root` before initializing or recording results.
+
 ## 2. A Writing session from start to finish
 
 1. Open PowerShell in the English directory and create the session bundle:

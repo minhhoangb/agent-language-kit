@@ -94,22 +94,31 @@ def load_config(path):
 
 def initialize(root):
     root = Path(root).resolve()
+    config = root / 'config.yaml'
+    cfg = load_config(config) if config.exists() else None
+    if cfg is not None and Path(cfg['root']).resolve() != root:
+        raise ValueError(
+            f'root trong {config} trỏ tới {cfg["root"]}, khác thư mục khởi tạo {root}. '
+            'Chưa mở DB hay tạo tệp. Nếu khởi tạo bản sao, hãy sửa root trong config.yaml; '
+            'nếu muốn dùng dataset đã cấu hình, chạy init không có --root. '
+            'Cấu hình hiện có được giữ nguyên.'
+        )
     root.mkdir(parents=True, exist_ok=True)
     for folder in ('data/inbox_archive', 'data/backups', 'reference/rubrics', 'prompts', 'progress', 'tests'):
         (root / folder).mkdir(parents=True, exist_ok=True)
     for skill in SKILLS:
         for level in LEVELS:
             (root / skill.title() / level).mkdir(parents=True, exist_ok=True)
-    config = root / 'config.yaml'
-    if not config.exists():
+    if cfg is None:
         cfg = deepcopy(DEFAULTS)
         cfg['root'] = str(root)
         atomic_write(config, yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
+        cfg = load_config(config)
     if not (root / 'inbox.txt').exists():
         atomic_write(root / 'inbox.txt', '')
     from .resources import install_resources
     install_resources(root)
     from .db import connect
-    with connect(load_config(config)):
+    with connect(cfg):
         pass
-    return load_config(config)
+    return cfg
