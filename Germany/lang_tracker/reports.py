@@ -157,9 +157,9 @@ def month_metrics(con,cfg,start,end):
             key=(e['area'],e['key'])
             fails[key]=fails.get(key,0)+1
     g=dict(fixed=len(fixed),reopened=len(reopened),new=sum(start.isoformat()<=v[0]['date']<=end.isoformat() for v in groups.values()),fails=fails)
-    bank=[dict(r) for r in con.execute('SELECT * FROM vocab_bank WHERE added_date<=?',(end.isoformat(),))]
     from .modules.vocabulary import Vocabulary
     vm=Vocabulary(con,cfg,end)
+    bank=vm.words_at(end)
     usable=sum(vm.snapshot(r,end)['box_use']>=cfg['vocabulary']['usable_box'] for r in bank)
     reviews=[dict(r) for r in con.execute('SELECT * FROM vocab_reviews WHERE date<=? ORDER BY date,id',(end.isoformat(),))]
     previous={(r['id'],mode):date.fromisoformat(r['added_date']) for r in bank for mode in ('recognize','use')}

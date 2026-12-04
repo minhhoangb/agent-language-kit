@@ -132,6 +132,8 @@ Normalize unique words/phrases. Store part of speech, Vietnamese meaning, exampl
 
 ERR vocab/collocation with correct matching a bank word resets use to 1 and due immediately on that event's date. Re-entering VOCAB updates descriptions without resetting reviews. Historical eligibility uses the word metadata valid at its cutoff, not later word_level edits.
 
+Recover the earliest `added_date` from accepted VOCAB receipts and the stored addition date, independently of description updates. Descriptions follow study date, then receipt ID for same-day corrections; cutoff plans/eligibility use the last description at or before that date. Refresh repairs existing aggregates from receipts and replays recognize/use histories independently. Monthly new-word counts use `added_date`, while the bank's original `date`, level, ID and source hash retain import provenance. No schema change is required. Legacy words without VOCAB receipts retain stored metadata/date as fallback; missing descriptions, actual dates or rejected reviews cannot be reconstructed without their original records. Retry retained reviews after recovering the earlier VOCAB.
+
 Review planning filters above-level words and applies the weekly new-word limit. State shows due counts by mode, up to 5 word/meaning pairs, 5 most-forgotten words, per-mode box counts and usable words versus target. Eligibility reconstructs usable counts at each required completed week's cutoff. Monthly 7/30-day retention uses reviews spaced at least that long since the previous same-mode review, with sample counts; missing data is not 0%.
 
 ## 9. Reading, Listening and Speaking

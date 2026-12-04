@@ -178,6 +178,8 @@ Store above-level words but do not schedule them; cap weekly new-word selection.
 State: due counts separately, max5 due words/meanings, top5 forgotten, box counts,
 usable words versus target. Historical eligibility must use review history.
 
+Recover the earliest `added_date` from accepted VOCAB receipts and the stored addition date, independently of description updates. Descriptions (including display spelling and grammar_info) follow study date, then receipt ID for same-day corrections; cutoff plans/eligibility use the last description at or before that date. Refresh repairs existing aggregates from receipts and replays recognize/use histories independently. Monthly new-word counts use `added_date`, while the bank's original `date`, level, ID and source hash retain import provenance. No schema change is required. Legacy words without VOCAB receipts retain stored metadata/date as fallback; missing descriptions, actual dates or rejected reviews cannot be reconstructed without their original records. Retry retained reviews after recovering the earlier VOCAB.
+
 Reading cadence: two tutor chats/week under the current reading.weekly_texts=2. Daily independent reading is self-study and does not add chats or completed assessed READ records. Daily Reading minute allocations are study budgets, not invitations to open another chat. Human and AI weekly plans must distinguish these concepts.
 
 Reading: retain title/source level, words/minutes, correct/total by main/detail/

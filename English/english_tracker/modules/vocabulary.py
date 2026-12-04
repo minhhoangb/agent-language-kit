@@ -5,6 +5,8 @@ from .base import Module
 from ..db import insert
 from ..utils import LEVELS, normalize, compact, week_start
 
+METADATA = ('pos', 'meaning_vi', 'example', 'word_level', 'origin')
+
 
 class TrackerModule(Module):
     name = 'vocabulary'
@@ -16,15 +18,39 @@ class TrackerModule(Module):
                 word = normalize(f[0])
                 exists = self.db.execute('SELECT * FROM vocab_bank WHERE word=?', (word,)).fetchone()
                 if exists:
-                    # Giữ lịch ôn; nội dung gốc và các lần nhập vẫn nằm trong sổ inbox.
-                    self.db.execute('UPDATE vocab_bank SET pos=?,meaning_vi=?,example=?,word_level=?,origin=? WHERE id=?', (f[1], f[2], f[3], f[4], f[5], exists['id']))
+                    events = self.history().get(word, []) + [(day, f)]
+                    current = self.describe(exists, sorted(events, key=lambda e: e[0]))
+                    self.db.execute('UPDATE vocab_bank SET added_date=?,pos=?,meaning_vi=?,example=?,word_level=?,origin=? WHERE id=?', (current['added_date'], *(current[k] for k in METADATA), exists['id']))
                 else:
                     due = (date.fromisoformat(day) + timedelta(days=self.cfg['vocabulary']['leitner_intervals_days'][0])).isoformat()
                     insert(self.db, 'vocab_bank', dict(date=day, level=self.level, word=word, pos=f[1], meaning_vi=f[2], example=f[3], word_level=f[4], origin=f[5], added_date=day, box_recognize=1, box_use=1, due_recognize=due, due_use=due, line_hash=row['line_hash']))
             elif row['tag'] == 'VTEST':
-                word = self.db.execute('SELECT * FROM vocab_bank WHERE word=? AND added_date<=?', (normalize(f[0]), day)).fetchone()
-                if not word: raise ValueError('Từ chưa có ở ngày này; thêm VOCAB trước: ' + f[0])
+                word = self.db.execute('SELECT * FROM vocab_bank WHERE word=?', (normalize(f[0]),)).fetchone()
+                if word:
+                    word = self.describe(word, self.history().get(word['word'], []))
+                if not word or word['added_date'] > day: raise ValueError('Từ chưa có ở ngày này; thêm VOCAB trước: ' + f[0])
                 insert(self.db, 'vocab_reviews', dict(date=day, level=self.level, word_id=word['id'], mode=f[1], result=f[2], line_hash=row['line_hash']))
+
+    def history(self):
+        history = {}
+        for record in self.db.execute("SELECT date,payload FROM inbox_records WHERE tag='VOCAB' ORDER BY date,id"):
+            fields = json.loads(record['payload'])
+            history.setdefault(normalize(fields[0]), []).append((record['date'], fields))
+        return history
+
+    def describe(self, word, events, end=None):
+        word = dict(word)
+        word['added_date'] = min([word['added_date']] + [day for day, _ in events])
+        candidates = [(day, fields) for day, fields in events if end is None or day <= end.isoformat()]
+        # A legacy row without receipts can only supply its stored description.
+        if candidates and (candidates[-1][0] >= word['date'] or (end is not None and end.isoformat() < word['date'])):
+            word.update(zip(METADATA, candidates[-1][1][1:6]))
+        return word
+
+    def words_at(self, end):
+        history = self.history()
+        words = [self.describe(w, history.get(w['word'], []), end) for w in self.db.execute('SELECT * FROM vocab_bank')]
+        return sorted((w for w in words if w['added_date'] <= end.isoformat()), key=lambda w: (w['added_date'], w['id']))
 
     def snapshot(self, word, end, update=False):
         intervals = self.cfg['vocabulary']['leitner_intervals_days']
@@ -47,21 +73,19 @@ class TrackerModule(Module):
         return state
 
     def refresh(self):
-        for word in self.db.execute('SELECT * FROM vocab_bank').fetchall():
+        history = self.history()
+        for stored in self.db.execute('SELECT * FROM vocab_bank').fetchall():
+            word = self.describe(stored, history.get(stored['word'], []))
             state = self.snapshot(word, self.today, update=True)
+            state.update(added_date=word['added_date'], **{k: word[k] for k in METADATA})
             self.db.execute('UPDATE vocab_bank SET ' + ','.join(k + '=?' for k in state) + ' WHERE id=?', (*state.values(), word['id']))
 
     def usable(self, end):
-        # Mức từ có thể được sửa sau này; dùng mô tả đúng tại mốc đang xét.
-        historical_levels = {}
-        for record in self.db.execute("SELECT payload FROM inbox_records WHERE tag='VOCAB' AND date<=? ORDER BY date,id", (end.isoformat(),)):
-            fields = json.loads(record['payload'])
-            historical_levels[normalize(fields[0])] = fields[4]
-        return sum(self.snapshot(w, end)['box_use'] >= self.cfg['vocabulary']['usable_box'] for w in self.db.execute('SELECT * FROM vocab_bank WHERE added_date<=?', (end.isoformat(),)) if LEVELS.index(historical_levels.get(w['word'], w['word_level'])) <= LEVELS.index(self.level))
+        return sum(self.snapshot(w, end)['box_use'] >= self.cfg['vocabulary']['usable_box'] for w in self.words_at(end) if LEVELS.index(w['word_level']) <= LEVELS.index(self.level))
 
     def plan_items(self):
         start = week_start(self.today, self.cfg).isoformat()
-        words = [dict(w) for w in self.db.execute('SELECT * FROM vocab_bank WHERE added_date<=? ORDER BY added_date,id', (self.today.isoformat(),)) if LEVELS.index(w['word_level']) <= LEVELS.index(self.level)]
+        words = [dict(w, **self.snapshot(w, self.today)) for w in self.words_at(self.today) if LEVELS.index(w['word_level']) <= LEVELS.index(self.level)]
         old = [w for w in words if w['added_date'] < start]
         new = [w for w in words if w['added_date'] >= start][:self.cfg['vocabulary']['weekly_new_words_max']]
         due = [w for w in old + new if min(w['due_recognize'], w['due_use']) <= self.today.isoformat()]

@@ -2,7 +2,9 @@
 from datetime import date, timedelta
 from .base import Module
 from ..db import insert
-from ..utils import short, week_start
+from ..utils import short, week_start, normalize
+
+METADATA = ('display_word', 'pos', 'meaning_vi', 'example', 'word_level', 'origin', 'grammar_info')
 
 
 def preview(value, words, chars):
@@ -19,6 +21,7 @@ class Vocabulary(Module):
                 word = self.con.execute('SELECT * FROM vocab_bank WHERE word=?',(row['word'],)).fetchone()
                 if not word:
                     raise ValueError('VTEST: chưa có từ trong kho; thêm VOCAB trước.')
+                word = self.describe(word, self.history().get(word['word'], []))
                 if row['date'] < word['added_date']:
                     raise ValueError('Ngày VTEST trước ngày thêm từ; kiểm tra @date.')
                 review = dict(row)
@@ -32,14 +35,38 @@ class Vocabulary(Module):
                         print('Cảnh báo: danh từ thiếu grammar_info (mạo từ và số nhiều): '+row['display_word'])
                     if not row['word'].startswith(('der ','die ','das ')):
                         print('Cảnh báo: danh từ chưa kèm der/die/das: '+row['display_word'])
-                existing = self.con.execute('SELECT id FROM vocab_bank WHERE word=?',(row['word'],)).fetchone()
+                existing = self.con.execute('SELECT * FROM vocab_bank WHERE word=?',(row['word'],)).fetchone()
                 if existing:
-                    fields = ('display_word','pos','meaning_vi','example','word_level','origin','grammar_info')
-                    self.con.execute('UPDATE vocab_bank SET '+','.join(k+'=?' for k in fields)+' WHERE id=?',tuple(row[k] for k in fields)+(existing['id'],))
+                    events = self.history().get(row['word'], []) + [(row['date'], row)]
+                    current = self.describe(existing, sorted(events, key=lambda e: e[0]))
+                    fields = ('added_date',) + METADATA
+                    self.con.execute('UPDATE vocab_bank SET '+','.join(k+'=?' for k in fields)+' WHERE id=?',tuple(current[k] for k in fields)+(existing['id'],))
                 else:
                     row = dict(row,added_date=row['date'])
                     due = (date.fromisoformat(row['date'])+timedelta(days=self.config['vocabulary']['leitner_intervals_days'][0])).isoformat()
                     insert(self.con,'vocab_bank',row | dict(due_recognize=due,due_use=due))
+
+    def history(self):
+        history = {}
+        for record in self.con.execute("SELECT date,raw FROM inbox_records WHERE tag='VOCAB' ORDER BY date,id"):
+            fields = [f.strip() for f in record['raw'].split('|')[1:]]
+            fields += [''] * (len(METADATA) - len(fields))
+            history.setdefault(normalize(fields[0]), []).append((record['date'], dict(zip(METADATA, fields))))
+        return history
+
+    def describe(self, word, events, end=None):
+        word = dict(word)
+        word['added_date'] = min([word['added_date']] + [day for day, _ in events])
+        candidates = [(day, fields) for day, fields in events if end is None or day <= end.isoformat()]
+        # A legacy row without receipts can only supply its stored description.
+        if candidates and (candidates[-1][0] >= word['date'] or (end is not None and end.isoformat() < word['date'])):
+            word.update({k: candidates[-1][1][k] for k in METADATA})
+        return word
+
+    def words_at(self, end):
+        history = self.history()
+        words = [self.describe(w, history.get(w['word'], []), end) for w in self.con.execute('SELECT * FROM vocab_bank')]
+        return sorted((w for w in words if w['added_date'] <= end.isoformat()), key=lambda w: (w['added_date'], w['id']))
 
     def snapshot(self,word,day):
         cfg = self.config['vocabulary']
@@ -58,14 +85,17 @@ class Vocabulary(Module):
         return result
 
     def refresh(self):
-        for word in self.rows('vocab_bank',False):
+        history = self.history()
+        for stored in self.con.execute('SELECT * FROM vocab_bank').fetchall():
+            word = self.describe(stored, history.get(stored['word'], []))
             snap = self.snapshot(word,self.today)
+            snap.update(added_date=word['added_date'], **{k: word[k] for k in METADATA})
             self.con.execute('UPDATE vocab_bank SET '+','.join(k+'=?' for k in snap)+' WHERE id=?',tuple(snap.values())+(word['id'],))
 
     def plan_items(self):
         cfg = self.config['vocabulary']
         scale = self.config['level_scale']
-        words = [w for w in self.rows('vocab_bank',False) if scale.index(w['word_level']) <= scale.index(self.level)]
+        words = [dict(w, **self.snapshot(w, self.today)) for w in self.words_at(self.today) if scale.index(w['word_level']) <= scale.index(self.level)]
         words.sort(key=lambda w:(min(w['due_recognize'],w['due_use']),-w['fails_total'],w['word']))
         start = week_start(self.today).isoformat()
         old, new = [w for w in words if w['added_date']<start], [w for w in words if w['added_date']>=start]
@@ -96,7 +126,7 @@ class Vocabulary(Module):
         result = []
         for offset in range(cfg['consecutive_weeks']):
             end = self.today-timedelta(days=offset*7)
-            words = [w for w in self.rows('vocab_bank',False) if w['added_date']<=end.isoformat() and self.config['level_scale'].index(w['word_level'])<=self.config['level_scale'].index(self.level)]
+            words = [w for w in self.words_at(end) if self.config['level_scale'].index(w['word_level'])<=self.config['level_scale'].index(self.level)]
             count = sum(self.snapshot(w,end)['box_use']>=cfg['usable_box'] for w in words)
             result.append((f'Từ dùng được đến {end}',count>=target,f'{count}/{target}'))
         return result

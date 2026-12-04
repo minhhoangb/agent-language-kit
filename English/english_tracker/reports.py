@@ -152,11 +152,12 @@ def monthly_report(cfg, db, today, month, level=None):
     lines += ['## Grammar', 'FIXED/mới/REOPENED: ' + ' / '.join('/'.join(map(str,t)) for t in transitions) + '.',
               'Lặp: ' + ('; '.join(f'{compact(k,22)} {counts[0][k]}/{counts[1].get(k,0)}' for k in top) or 'chưa có') + '; hết tái phạm: ' + (', '.join(compact(k,22) for k in absent[:5]) or 'chưa có')]
     vocab_module = available_modules(cfg, db, today)['vocabulary']
-    words = [rows('vocab_bank',a,b) for a,b in bounds]
+    words = []
     usable = []
     retention = []
     for a,b in bounds:
-        all_words = [dict(w) for w in db.execute('SELECT * FROM vocab_bank WHERE added_date<=?', (b.isoformat(),)) if not level or w['level']==level]
+        all_words = [w for w in vocab_module.words_at(min(b,today)) if not level or w['level']==level]
+        words.append([w for w in all_words if a.isoformat() <= w['added_date'] <= b.isoformat()])
         usable.append(sum(vocab_module.snapshot(w,min(b,today))['box_use'] >= cfg['vocabulary']['usable_box'] for w in all_words))
         by_id = {w['id']: w for w in all_words}
         samples = {7:[],30:[]}
