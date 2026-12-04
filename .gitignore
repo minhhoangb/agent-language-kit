@@ -25,7 +25,14 @@ Spanish/inbox.txt
 *.sqlite3
 *.sqlite3-*
 
-# Disposable test/audit output; keep source tests
+# Local tests and test configuration (not needed at runtime)
+tests/
+test_*.py
+*_test.py
+conftest.py
+pytest.ini
+
+# Disposable test/audit output
 .test_tmp/
 test_tmp/
 edge_tmp/
