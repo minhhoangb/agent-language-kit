@@ -212,9 +212,9 @@ def make_report(db,cfg,month,today,level=None):
         f'Nói {pair("speaking","minutes")} phút; '+', '.join(dim+' '+fmt(current['speaking']['scores'][dim])+'/'+fmt(previous['speaking']['scores'][dim]) for dim in AXES)+'.',
         'Xu hướng ý chính theo phụ đề: '+', '.join(sub+' '+change(current['listening']['subtitles'][sub],previous['listening']['subtitles'][sub]) for sub in ('none','en','vi'))+'.',
         'Xu hướng nói: '+', '.join(dim+' '+change(current['speaking']['scores'][dim],previous['speaking']['scores'][dim]) for dim in AXES)+'.',
-        '## Tổng quan','Mức: '+', '.join(s.title()+' '+cfg['levels'][s] for s in SKILLS)+'.']
+        '## Tổng quan',f'Mức cấu hình hiện tại ({today}): '+', '.join(s.title()+' '+cfg['levels'][s] for s in SKILLS)+'.']
     eligible=[s.title() for s,module in MODULES.items() if cfg['levels'][s]!='C1' and all(c['passed'] for c in module(db,cfg,end).eligibility())]
-    lines.append('Đủ điều kiện làm bài kiểm tra: '+(', '.join(eligible) or 'chưa có')+'. Lên cấp luôn cần xác nhận đã qua kiểm tra.')
+    lines.append(f'Đủ điều kiện làm bài kiểm tra (theo mức cấu hình hiện tại, dữ liệu đến {end}): '+(', '.join(eligible) or 'chưa có')+'. Lên cấp luôn cần xác nhận đã qua kiểm tra.')
     text='\n'.join(lines)+'\n'
     path=safe_path(cfg,'progress',f'report-{month}'+('-'+level if level else '')+'.md')
     atomic_write(path,text)

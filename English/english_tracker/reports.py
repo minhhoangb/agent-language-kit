@@ -175,13 +175,22 @@ def monthly_report(cfg, db, today, month, level=None):
     lines += ['## Reading', f'Bài: {len(read[0])}/{len(read[1])}; wpm {pair([mean([r["wpm"] for r in g]) for g in read])}; từ lạ % {pair([mean([r["unknown_ratio"]*100 for r in g]) for g in read])}.',
               'Đúng: ' + '; '.join(k + ' ' + pair([sum(r[k+'_ok'] for r in g)*100/sum(r[k+'_total'] for r in g) if sum(r[k+'_total'] for r in g) else None for g in read]) + '%' for k in KINDS)]
     listen = [rows('listening_log',a,b) for a,b in bounds]; speak = [rows('speaking_log',a,b) for a,b in bounds]
+    at = min(today,end)
+    report_cfg = deepcopy(cfg)
+    historical_levels = {}
+    for change in db.execute('SELECT * FROM level_history ORDER BY date,id'):
+        historical_levels.setdefault(change['skill'], change['from_level'])
+        if change['date'] <= at.isoformat():
+            historical_levels[change['skill']] = change['to_level']
+    report_cfg['levels'].update(historical_levels)
     lines += ['## Listening', 'Phút: ' + pair([sum(r['minutes'] for r in g) for g in listen],0) + '; hiểu ý chính: ' + '; '.join(s+' '+pair([mean([r['main_pct'] for r in g if r['subtitle']==s]) for g in listen])+'%' for s in ('none','en','vi')),
               'Chi tiết/từng chữ: ' + '; '.join(k+' '+pair([mean([r[k] for r in g]) for g in listen])+'%' for k in ('detail_pct','verbatim_pct')),
               '## Speaking', 'Phút: ' + pair([sum(r['minutes'] for r in g) for g in speak],0) + '; ' + '; '.join(d+' '+pair([mean([r[d] for r in g]) for g in speak]) for d in ('fluency','pronunciation','vocabulary')),
               'Xu hướng: đối chiếu phút và điểm tháng này/trước, Listening chỉ so trong cùng loại phụ đề.',
-              '## Tổng quan', 'Mức hiện tại: ' + ', '.join(s+' '+cfg['levels'][s] for s in SKILLS)]
-    at = min(today,end); modules = available_modules(cfg, db, at)
-    eligible = [s for s,m in modules.items() if cfg['levels'][s] != 'C1' and all(c[1] for c in m.eligibility())]
+              '## Tổng quan', f'Mức tại {at}: ' + ', '.join(s+' '+report_cfg['levels'][s] for s in SKILLS),
+              'Kỹ năng chưa có lịch sử đổi mức dùng mức cấu hình hiện tại.']
+    modules = available_modules(report_cfg, db, at)
+    eligible = [s for s,m in modules.items() if report_cfg['levels'][s] != 'C1' and all(c[1] for c in m.eligibility())]
     lines.append('Đủ điều kiện kiểm tra tại ' + at.isoformat() + ': ' + (', '.join(eligible) or 'chưa kỹ năng nào') + '.')
     text = '\n'.join(lines) + '\n'
     suffix = '-' + level if level else ''

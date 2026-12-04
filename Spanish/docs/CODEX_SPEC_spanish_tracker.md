@@ -280,6 +280,11 @@ Monthly `report-YYYY-MM.md` stays Vietnamese, about one page, comparing with the
 - Listening/Speaking: minutes, self-ratings/comprehension by subtitle group, explicit changes/trends.
 - Overall: each skill level and test eligibility. Support --level filtering by recorded skill level, preserving history.
 Default report includes all levels; no-data metrics say so rather than implying zero performance.
+The overview intentionally uses current configured skill levels, including for eligibility, as documented in the README.
+Label these levels with the report-generation date and label eligibility as using current levels with evidence only
+through the earlier of today and month-end. This overview is not a historical level snapshot and may change after
+promotion/demotion. --level filters event metrics only and does
+not replace any of the six independent configured levels or filter eligibility evidence.
 
 ## 12. Tutor prompts and Spanish specifics
 

@@ -177,7 +177,7 @@ Interpretation notes:
 - The Writing streak runs through today, or yesterday if you have not written today. Weeks start on Monday. Running plan on Sunday targets the following week.
 - Grammar eligibility requires exercise evidence in each week; Vocabulary checks usable-word counts maintained daily across the required weeks. History survives level changes.
 - Reading/Listening store text/source level separately from the skill level at ingestion.
-- Retention after 7/30 days counts only reviews separated from the previous same-mode review by at least 7/30 days; insufficient samples are reported as unavailable. Monthly reports aggregate all levels to compare total activity; promotion eligibility uses the current level.
+- Retention after 7/30 days counts only reviews separated from the previous same-mode review by at least 7/30 days; insufficient samples are reported as unavailable. Monthly reports aggregate all levels to compare total activity. Their overview explicitly shows current configured skill levels at report generation, even for past months; eligibility uses those current levels with evidence only through the earlier of today and month-end. The overview may therefore change after promotion/demotion. `--level` filters recorded event metrics, without changing overview levels or eligibility evidence.
 - State stays under 350 words. Plans/reports target about one page; printed page count depends on the Markdown viewer's font and paper settings.
 
 ## 7. Data, backups, and troubleshooting
