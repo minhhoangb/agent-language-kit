@@ -191,34 +191,41 @@ def recover_inbox(cfg,db,today):
     saved=json.loads(journal.read_text(encoding='utf-8'))
     committed=all(db.execute('SELECT 1 FROM inbox_records WHERE line_hash=?',(key,)).fetchone() for key in saved['hashes'])
     recovered=0
-    if committed:
+    if committed or 'default_day' in saved:
+        # A rolled-back batch still owns its original fallback date; remove no rows.
+        remaining=saved['remaining'] if committed else f'@date {saved["default_day"]}\n'+saved['original']
+        bom='\ufeff' if saved.get('bom') else ''
         path=safe_path(cfg,'inbox.txt')
         current=path.read_text(encoding='utf-8-sig')
-        if current==saved['remaining']:
+        if current==remaining:
             pass
         elif current==saved['original']:
-            atomic_write(path,saved['remaining'])
-        elif current.startswith(saved['original']+'\n'):
-            extra=current[len(saved['original']):].lstrip('\r\n')
+            atomic_write(path,bom+remaining)
+        elif current.startswith(saved['original']) and (
+            saved['original'].endswith(('\r','\n')) or current[len(saved['original']):].startswith(('\r','\n'))
+        ):
+            extra=current[len(saved['original']):]
             first_record=next((line.strip() for line in extra.splitlines() if line.strip() and not line.lstrip().startswith('#')), '')
             if first_record and not first_record.lower().startswith('@date'):
                 print(f'Cảnh báo: phần mới sau phục hồi thiếu @date; đang dùng ngày {today}. Thêm @date YYYY-MM-DD với ngày buổi học để tránh ghi sai ngày.')
-            atomic_write(path,saved['remaining']+f'\n@date {today}\n'+extra)
+            atomic_write(path,bom+remaining+f'\n@date {today}\n'+extra)
         else:
-            raise ValueError('Inbox đã sửa trong khi lô cũ chưa rút xong. Dữ liệu cũ đã lưu. Giữ bản sao inbox hiện tại; đối chiếu original/remaining trong data/inbox_pending.json và archive trước khi tiếp tục.')
-        recovered=len(saved['hashes'])
-        print(f'Đã phục hồi lô cũ: {recovered} dòng đã lưu, không nhập lại.')
+            raise ValueError('Inbox đã sửa trong khi lô cũ chưa hoàn tất. Giữ nguyên inbox hiện tại; đối chiếu original/remaining trong data/inbox_pending.json và archive để xác định ngày gốc trước khi tiếp tục.')
+        recovered=len(saved['hashes']) if committed else 0
+        print(f'Đã phục hồi ngày gốc của lô cũ; {recovered} dòng đã lưu, không nhập lại.')
     journal.unlink()
     return recovered
 
 def ingest(cfg, db, today):
     recovered=recover_inbox(cfg,db,today)
     path = safe_path(cfg, 'inbox.txt')
+    bom='\ufeff' if path.read_bytes().startswith(b'\xef\xbb\xbf') else ''
     original = path.read_text(encoding='utf-8-sig')
     lines = original.splitlines(keepends=True)
     day, valid, errors = today, [], []
     explicit_date = False
     warned_dates = set()
+    undated = set()
     codes = error_codes(cfg)
     for index, line in enumerate(lines):
         text = line.strip()
@@ -238,6 +245,8 @@ def ingest(cfg, db, today):
         try:
             if day is None:
                 raise ValueError('Sửa dòng @date phía trên trước khi nhập bản ghi này.')
+            if not explicit_date:
+                undated.add(index)
             if not explicit_date and day not in warned_dates:
                 print(f'Cảnh báo: thiếu @date trước dòng {index + 1}; đang dùng ngày {day}. Thêm @date YYYY-MM-DD với ngày buổi học để tránh ghi sai ngày.')
                 warned_dates.add(day)
@@ -276,6 +285,16 @@ def ingest(cfg, db, today):
                 db.execute('RELEASE inbox_line')
                 errors.append((index + 1, str(exc), lines[index].strip()))
         after_ingest(db, cfg, today)
+        remaining=''.join(line for index,line in enumerate(lines) if index not in processed)
+        if processed and not errors:
+            remaining=''.join(line for line in remaining.splitlines(keepends=True) if not line.strip().lower().startswith('@date'))
+        elif undated - processed:
+            remaining=f'@date {today}\n'+remaining
+        needs_cleanup=bool(processed) or remaining != original
+        if needs_cleanup:
+            atomic_write(safe_path(cfg,'data/inbox_pending.json'),json.dumps({
+                'original':original,'remaining':remaining,'default_day':str(today),'bom':bool(bom),
+                'hashes':[common['line_hash'] for index,tag,data,common in valid if index in processed]},ensure_ascii=False))
         # Archive trước commit/rút inbox: nếu ghi thất bại, transaction rollback.
         if processed:
             archive = safe_path(cfg, 'data/inbox_archive', str(today) + '.txt')
@@ -285,21 +304,13 @@ def ingest(cfg, db, today):
                 if index in processed or line.strip().lower().startswith('@date'):
                     content += line.rstrip('\r\n') + '\n'
             atomic_write(archive, previous + content)
-            remaining=''.join(line for index,line in enumerate(lines) if index not in processed)
-            if not errors:
-                remaining=''.join(line for line in remaining.splitlines(keepends=True) if not line.strip().lower().startswith('@date'))
-            elif remaining.strip():
-                remaining=f'@date {today}\n'+remaining
-            atomic_write(safe_path(cfg,'data/inbox_pending.json'),json.dumps({
-                'original':original,'remaining':remaining,
-                'hashes':[common['line_hash'] for index,tag,data,common in valid if index in processed]},ensure_ascii=False))
         error_file = safe_path(cfg, 'data/inbox_errors.txt')
         atomic_write(error_file, ''.join(f'Dòng {n}: {reason}\n{line}\n\n' for n, reason, line in sorted(errors)))
     acknowledged = original
-    if processed:
+    if needs_cleanup:
         # Người dùng vừa lưu thêm nội dung thì giữ nguyên, lần sau hash loại trùng.
         if path.read_text(encoding='utf-8-sig') == original:
-            atomic_write(path,remaining)
+            atomic_write(path,bom+remaining)
             safe_path(cfg,'data/inbox_pending.json').unlink()
             acknowledged = remaining
         else:

@@ -136,4 +136,4 @@ def test_invalid_values_are_retained(app, line):
     p = cfg['_root'] / 'inbox.txt'
     p.write_text(line, encoding='utf-8')
     assert ingest(cfg, db, date(2026, 11, 2))['errors']
-    assert p.read_text(encoding='utf-8') == line
+    assert p.read_text(encoding='utf-8') == '@date 2026-11-02\n' + line

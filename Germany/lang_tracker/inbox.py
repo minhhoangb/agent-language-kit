@@ -171,18 +171,31 @@ def ingest(root, today):
         pending=json.loads(pending_row[0]) if pending_row else None
         default_day=today
         recovered_dates={}
+        recovered_line_days={}
         if pending:
+            if 'original_text' in pending and not any(
+                text == snapshot or (snapshot and any(text.startswith(snapshot.rstrip('\r\n')+newline)
+                                                       for newline in ('\n','\r\n','\r')))
+                for snapshot in (pending['original_text'], pending['remaining'])
+            ):
+                raise ValueError('Inbox đã sửa khi lượt nhập cũ chưa dọn xong; giữ nguyên inbox và pending_ingest để đối chiếu ngày gốc trước khi tiếp tục.')
             # Hoàn thành archive của commit cũ trước khi bắt đầu lượt mới.
             archive=inside(root,'data','inbox_archive',pending['archive_day']+'.txt')
             before=archive.read_text(encoding='utf-8') if archive.exists() else ''
-            atomic_write(archive,before+pending['archive_text'])
+            if pending['archive_text']:
+                atomic_write(archive,before+pending['archive_text'])
             recovered_dates=pending['line_dates']
+            if 'undated_days' in pending:
+                recovered_dates={}
+                if text.startswith(pending['original_text']):
+                    recovered_line_days=pending['undated_days']
             if hashlib.sha256(original).hexdigest()==pending['inbox_digest']:
                 default_day=date.fromisoformat(pending['default_day'])
             print('Đang hoàn tất lượt nhập bị gián đoạn; giữ ngày gốc cho các dòng đã lưu.')
         day=default_day
         explicit_date=False
         warned_dates=set()
+        undated_days={}
         for i, line in enumerate(lines):
             clean = line.strip()
             if not clean or clean.startswith('#'):
@@ -201,7 +214,10 @@ def ingest(root, today):
             try:
                 if day is None:
                     raise ValueError('Ngày phía trên bị sai; sửa @date trước.')
-                effective_day=date.fromisoformat(recovered_dates[clean]) if not explicit_date and clean in recovered_dates else day
+                recovered_day=recovered_line_days.get(str(i),recovered_dates.get(clean)) if not explicit_date else None
+                effective_day=date.fromisoformat(recovered_day) if recovered_day else day
+                if not explicit_date:
+                    undated_days[i]=effective_day.isoformat()
                 if not explicit_date and effective_day not in warned_dates:
                     print(f'Cảnh báo: thiếu @date trước dòng {i + 1}; đang dùng ngày {effective_day}. Thêm @date YYYY-MM-DD với ngày buổi học để tránh ghi sai ngày.')
                     warned_dates.add(effective_day)
@@ -233,11 +249,25 @@ def ingest(root, today):
                     con.execute('RELEASE row_ingest')
             from .modules import refresh
             refresh(con,cfg,today)
-            if done:
+            # Pin rejected legacy lines before parsing can succeed on a later day.
+            remaining=[]
+            retained_day=None
+            for i,line in enumerate(lines):
+                if i in done:
+                    continue
+                if i in undated_days and undated_days[i] != retained_day:
+                    retained_day=undated_days[i]
+                    remaining.append(f'@date {retained_day}\n')
+                remaining.append(line)
+            remaining=''.join(remaining)
+            needs_cleanup=bool(done) or remaining != text
+            if needs_cleanup:
                 archive_text=''.join(f'@date {row["date"]}\n{line.rstrip()}\n' for i,tag,row,line in parsed if i in done)
                 receipt=dict(inbox_digest=hashlib.sha256(original).hexdigest(),default_day=default_day.isoformat(),
                              archive_day=today.isoformat(),archive_text=archive_text,
-                             line_dates={line.strip():row['date'] for i,tag,row,line in parsed if i in done})
+                             line_dates={line.strip():row['date'] for i,tag,row,line in parsed if i in done},
+                             original_text=text,remaining=remaining,undated_days=undated_days)
+                receipt['line_dates'].update({lines[i].strip():day for i,day in undated_days.items()})
                 con.execute('INSERT OR REPLACE INTO meta(key,value) VALUES ("pending_ingest",?)',
                             (json.dumps(receipt,ensure_ascii=False),))
         # Nếu archive/đĩa lỗi, inbox nguyên vẹn; lần sau chống trùng bằng DB.
@@ -249,9 +279,8 @@ def ingest(root, today):
         changed=path.read_bytes()!=original
         if changed:
             print('Inbox vừa được sửa khi đang xử lý; giữ nguyên file. Chạy ingest lần nữa để dọn dòng đã có.')
-        elif done:
-            # Giữ dòng @date để dòng lỗi còn lại không đổi ngày vào lần sau.
-            atomic_write(path,''.join(line for i,line in enumerate(lines) if i not in done))
+        elif needs_cleanup:
+            atomic_write(path, ('\ufeff' if original.startswith(b'\xef\xbb\xbf') else '')+remaining)
         if not changed:
             with con:
                 con.execute('DELETE FROM meta WHERE key="pending_ingest"')

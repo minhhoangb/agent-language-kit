@@ -120,3 +120,117 @@ def test_recovery_warns_for_new_undated_records_appended_next_day(date_app, caps
     assert any('2026-11-29' in line for line in warnings)
     assert list(map(tuple, db.execute('SELECT date,note FROM level_tests ORDER BY note'))) == [
         ('2026-11-28', 'first'), ('2026-11-29', 'second')]
+
+
+@pytest.mark.parametrize('mixed', [False, True])
+def test_rejected_legacy_records_keep_date_after_next_day_correction(date_app, mixed):
+    db, root, send = date_app
+    bad = ('TEST | reading | A2 | invalid | field\n'
+           'WRITE | invalid | 3 | 5 | grammar=3 | grammar | same\n'
+           'ISSUE | W-999 | resolved\n')
+    prefix = '\ufeff# Keep this comment\n\n'
+    good = 'TEST | speaking | A2 | pass | already saved\n' if mixed else ''
+    result = send(prefix + good + bad, date(2026, 12, 4))
+    assert len(result['errors']) == 3
+    remaining = (root/'inbox.txt').read_text(encoding='utf-8-sig')
+    assert '# Keep this comment\n\n' in remaining
+    assert bad in remaining
+    corrected = remaining.replace('| invalid | field', '| pass | field').replace(
+        'WRITE | invalid |', 'WRITE | 30 |').replace(
+        'ISSUE | W-999 | resolved', 'ISSUE | grammar | Old issue | open')
+    result = send(corrected, date(2026, 12, 5))
+    assert not result['errors']
+    assert [r[0] for r in db.execute('SELECT date FROM level_tests')] == ['2026-12-04'] * (2 if mixed else 1)
+    assert db.execute('SELECT date FROM writing_sessions').fetchone()[0] == '2026-12-04'
+    assert db.execute('SELECT date FROM inbox_records WHERE tag="ISSUE"').fetchone()[0] == '2026-12-04'
+    assert db.execute('SELECT COUNT(*) FROM inbox_records').fetchone()[0] == (4 if mixed else 3)
+
+
+def test_rejected_date_groups_preserve_comments_bom_and_invalid_directive(date_app):
+    db, root, send = date_app
+    text = ('\ufeff# Keep accents: ä/ö/ü/ß\n\nTEST | reading | A2 | invalid | legacy\n'
+            '@date 2026-12-02\n# second group\nTEST | writing | A2 | invalid | explicit\n'
+            '@date nonsense\nTEST | speaking | A2 | pass | blocked\n'
+            '@date 2026-12-03\nTEST | listening | A2 | pass | saved\n')
+    assert len(send(text, date(2026, 12, 4))['errors']) == 4
+    assert (root/'inbox.txt').read_bytes().startswith(b'\xef\xbb\xbf')
+    remaining = (root/'inbox.txt').read_text(encoding='utf-8-sig')
+    assert '# Keep accents: ä/ö/ü/ß\n\n' in remaining
+    assert '# second group\n' in remaining
+    assert '@date nonsense\nTEST | speaking | A2 | pass | blocked\n' in remaining
+    result = send(remaining.replace('| invalid |', '| pass |'), date(2026, 12, 5))
+    assert len(result['errors']) == 2
+    assert list(map(tuple, db.execute('SELECT date,note FROM level_tests ORDER BY note'))) == [
+        ('2026-12-02', 'explicit'), ('2026-12-04', 'legacy'), ('2026-12-03', 'saved')]
+
+
+@pytest.mark.parametrize('mixed', [False, True])
+@pytest.mark.parametrize('failure', ['inbox_errors.txt', 'inbox.txt'])
+def test_rejected_dates_survive_interruption_then_correction(date_app, monkeypatch, mixed, failure):
+    import lang_tracker.inbox as inbox
+    db, root, send = date_app
+    original_write = inbox.atomic_write
+    bad = 'TEST | reading | A2 | invalid | rejected\n'
+    good = 'TEST | writing | A2 | pass | saved\n' if mixed else ''
+    text = good + bad
+    def interrupt(path, content):
+        if path.name == failure:
+            raise OSError('interrupted date cleanup')
+        return original_write(path, content)
+    monkeypatch.setattr(inbox, 'atomic_write', interrupt)
+    with pytest.raises(OSError, match='interrupted date cleanup'):
+        send(text, date(2026, 12, 4))
+    assert db.execute('SELECT value FROM meta WHERE key="pending_ingest"').fetchone()
+    monkeypatch.setattr(inbox, 'atomic_write', original_write)
+    result = send(text, date(2026, 12, 5))
+    assert len(result['errors']) == 1
+    remaining = (root/'inbox.txt').read_text(encoding='utf-8-sig')
+    assert not send(remaining.replace('| invalid |', '| pass |'), date(2026, 12, 5))['errors']
+    assert [r[0] for r in db.execute('SELECT date FROM level_tests')] == ['2026-12-04'] * (2 if mixed else 1)
+    assert not db.execute('SELECT value FROM meta WHERE key="pending_ingest"').fetchone()
+    assert not inbox.ingest(root, date(2026, 12, 5))['added']
+
+
+def test_edited_interrupted_inbox_keeps_receipt_and_content(date_app, monkeypatch):
+    import lang_tracker.inbox as inbox
+    db, root, send = date_app
+    original_write = inbox.atomic_write
+    def interrupt(path, content):
+        if path.name == 'inbox.txt':
+            raise OSError('interrupted date cleanup')
+        return original_write(path, content)
+    monkeypatch.setattr(inbox, 'atomic_write', interrupt)
+    with pytest.raises(OSError):
+        send('TEST | reading | A2 | invalid | rejected', date(2026, 12, 4))
+    receipt = db.execute('SELECT value FROM meta WHERE key="pending_ingest"').fetchone()[0]
+    monkeypatch.setattr(inbox, 'atomic_write', original_write)
+    corrected = 'TEST | reading | A2 | pass | rejected'
+    with pytest.raises(ValueError, match='pending_ingest'):
+        send(corrected, date(2026, 12, 5))
+    assert (root/'inbox.txt').read_text(encoding='utf-8') == corrected
+    assert db.execute('SELECT value FROM meta WHERE key="pending_ingest"').fetchone()[0] == receipt
+    assert not db.execute('SELECT 1 FROM level_tests').fetchone()
+
+
+@pytest.mark.parametrize('same_record', [False, True])
+def test_concurrent_append_keeps_rejected_original_date_and_new_day(date_app, monkeypatch, same_record):
+    import lang_tracker.inbox as inbox
+    db, root, send = date_app
+    original_write = inbox.atomic_write
+    old = 'TEST | reading | A2 | invalid | old\n'
+    new = old if same_record else 'TEST | writing | A2 | invalid | new\n'
+    def append_during_ingest(path, content):
+        if path.name == 'inbox_errors.txt':
+            with (root/'inbox.txt').open('a', encoding='utf-8') as stream:
+                stream.write(new)
+        return original_write(path, content)
+    monkeypatch.setattr(inbox, 'atomic_write', append_during_ingest)
+    send(old, date(2026, 12, 4))
+    assert (root/'inbox.txt').read_text(encoding='utf-8') == old + new
+    assert db.execute('SELECT value FROM meta WHERE key="pending_ingest"').fetchone()
+    monkeypatch.setattr(inbox, 'atomic_write', original_write)
+    inbox.ingest(root, date(2026, 12, 5))
+    remaining = (root/'inbox.txt').read_text(encoding='utf-8')
+    assert not send(remaining.replace('| invalid |', '| pass |'), date(2026, 12, 6))['errors']
+    assert list(map(tuple, db.execute('SELECT date,note FROM level_tests ORDER BY date,note'))) == [
+        ('2026-12-04', 'old'), ('2026-12-05', 'old' if same_record else 'new')]
