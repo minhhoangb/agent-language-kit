@@ -1,5 +1,6 @@
 """Excel chỉ là bản xuất xem/lọc, không đọc ngược vào DB."""
 import os
+import re
 import tempfile
 from pathlib import Path
 from openpyxl import Workbook
@@ -7,6 +8,7 @@ from openpyxl.styles import Font, PatternFill
 from .utils import SKILLS
 
 TABLES = dict(grammar=('errors', 'error_items', 'exercises'), writing=('writing_sessions', 'writing_issues', 'issue_events'), vocabulary=('vocab_bank', 'vocab_reviews'), reading=('reading_log',), listening=('listening_log',), speaking=('speaking_log',))
+XML_ILLEGAL = re.compile(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]')
 
 
 def export_all(cfg, db):
@@ -28,7 +30,8 @@ def export_all(cfg, db):
                 cursor = db.execute(f'SELECT * FROM {table} WHERE level=?' + clause, (level,))
                 sheet.append([c[0] for c in cursor.description])
                 for row in cursor:
-                    sheet.append(list(row))
+                    # Clean only the XML representation; keep stored learner text intact.
+                    sheet.append([XML_ILLEGAL.sub('', value) if isinstance(value, str) else value for value in row])
                     for cell in sheet[sheet.max_row]:
                         if isinstance(cell.value, str): cell.data_type = 's'
                 sheet.freeze_panes = 'A2'

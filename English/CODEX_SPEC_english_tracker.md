@@ -184,7 +184,7 @@ On Sunday, plan the following week; otherwise the current week, respecting confi
 
 Monthly comparison uses skill-specific metrics: Writing dimension means/error rate/words/sentence length/issues; Grammar FIXED/new/REOPENED counts, top 5 repeated errors versus previous month, old errors not recurring; Vocabulary new/usable counts and 7/30-day retention; Reading count/type accuracy/wpm/unknown ratio; Listening/Speaking minutes/self-ratings/trends. End with levels and eligibility at the report cutoff. Never collapse skills into one score.
 
-Export `tracking.xlsx` inside every skill/level with data, filtering event level, with readable headers/filters/frozen rows. Write temporary workbooks then replace. Keep learner strings as text, not formulas. Locked Excel produces Vietnamese instructions to close/export again; DB ingestion remains successful. Never touch unrelated files.
+Export `tracking.xlsx` inside every skill/level with data, filtering event level, with readable headers/filters/frozen rows. Write temporary workbooks then replace. Remove XML 1.0 illegal characters only from exported strings; preserve SQLite, inbox and archived learner text, legal Unicode and text cell typing. Keep learner strings as text, not formulas. Locked Excel produces Vietnamese instructions to close/export again; DB ingestion remains successful. Report ingestion counts before export diagnostics; do not suppress unexpected programming errors. Never touch unrelated files.
 
 ## 12. Resources, recovery and maintenance
 
