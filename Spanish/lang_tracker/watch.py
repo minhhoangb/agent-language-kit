@@ -20,6 +20,10 @@ class Debounce:
         return False
 
 def watch(root,callback):
+    """Callback returns the handled inbox text, or None for a debounced retry.
+
+    Unexpected callback exceptions stop the watcher without acknowledging work.
+    """
     cfg=load_config(root)
     tracker=Debounce(cfg['watch']['settle_seconds'])
     print('Đang theo dõi inbox.txt. Lưu file, chờ 3 giây; Ctrl+C để dừng.')
@@ -27,12 +31,10 @@ def watch(root,callback):
         while True:
             path=safe_path(cfg,'inbox.txt')
             if path.exists():
-                stat=path.stat()
-                if tracker.ready((stat.st_mtime_ns,stat.st_size),time.monotonic()):
-                    callback()
-                    # Lấy lại dấu file sau khi ingest rút nội dung, tránh lặp tự kích hoạt.
-                    stat=path.stat()
-                    tracker.signature=(stat.st_mtime_ns,stat.st_size)
+                snapshot=path.read_text(encoding='utf-8-sig')
+                if tracker.ready(snapshot,time.monotonic()):
+                    # Acknowledge only processed text, never a later edit or cleanup race.
+                    tracker.signature=callback()
                     tracker.changed_at=None
             time.sleep(cfg['watch']['poll_seconds'])
     except KeyboardInterrupt:

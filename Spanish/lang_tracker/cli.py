@@ -74,7 +74,7 @@ def doctor(cfg, db):
         print('Kiểm tra đạt: cấu hình, thư viện, DB, thư mục và quyền ghi.')
     return problems
 
-def main(root):
+def main(root, *, _watch_result=False):
     parser = VietnameseParser(description='Theo dõi học tiếng Tây Ban Nha — lưu dữ liệu ngoại tuyến.')
     commands = parser.add_subparsers(dest='command', required=True, title='Lệnh')
     for name, help_text in [('init', 'Tạo thư mục và cấu hình, giữ nguyên file có sẵn'),
@@ -114,7 +114,8 @@ def main(root):
                 previous=sys.argv
                 try:
                     sys.argv=[previous[0],'ingest']
-                    main(root)
+                    result=main(root, _watch_result=True)
+                    return result['inbox_snapshot'] if isinstance(result,dict) else None
                 finally:
                     sys.argv=previous
             watch(root,receive)
@@ -145,7 +146,7 @@ def main(root):
                     backup(db,cfg,today,automatic=True)
                     result=ingest(cfg,db,today)
                     export_all(db,cfg)
-                    return 1 if result['errors'] else 0
+                    return result if _watch_result else (1 if result['errors'] else 0)
                 if args.command=='state':
                     for skill in SKILLS if args.skill=='all' else (args.skill,):
                         path,text=MODULES[skill](db,cfg,today).write_state()

@@ -295,14 +295,17 @@ def ingest(cfg, db, today):
                 'hashes':[common['line_hash'] for index,tag,data,common in valid if index in processed]},ensure_ascii=False))
         error_file = safe_path(cfg, 'data/inbox_errors.txt')
         atomic_write(error_file, ''.join(f'Dòng {n}: {reason}\n{line}\n\n' for n, reason, line in sorted(errors)))
+    acknowledged = original
     if processed:
         # Người dùng vừa lưu thêm nội dung thì giữ nguyên, lần sau hash loại trùng.
         if path.read_text(encoding='utf-8-sig') == original:
             atomic_write(path,remaining)
             safe_path(cfg,'data/inbox_pending.json').unlink()
+            acknowledged = remaining
         else:
             notices.append('Inbox vừa thay đổi; đã giữ nguyên file. Chạy ingest lại để xử lý phần mới.')
-    result = {'added': dict(added), 'duplicates': duplicates, 'errors': errors, 'notices': notices,'recovered':recovered}
+    result = {'added': dict(added), 'duplicates': duplicates, 'errors': errors, 'notices': notices,
+              'recovered': recovered, 'inbox_snapshot': acknowledged}
     print('Đã thêm: ' + (', '.join(f'{k}: {v}' for k, v in sorted(added.items())) or '0 bản ghi'))
     print(f'Dòng lỗi: {len(errors)}; đã có, bỏ qua: {duplicates}.')
     for notice in notices:
