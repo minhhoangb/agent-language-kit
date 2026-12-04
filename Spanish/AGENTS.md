@@ -22,7 +22,8 @@ Canonical requirements: `docs/CODEX_SPEC_spanish_tracker.md` (English).
 ## Language policy (user decision, 2026-11-28)
 - AI-facing instructions, specifications, tutoring prompts, rubrics, error-code
   descriptions, generated states and AI plan copies: concise English.
-- User conversation, README, CLI help/errors/status, human plans, monthly reports
+- README files use English (user decision, 2026-12-04).
+- User conversation, CLI help/errors/status, human plans, monthly reports
   and level-history reports: Vietnamese.
 - Tutoring prompts must require Vietnamese explanations and level-appropriate
   Spanish examples in the configured variety; no English teaching intermediary.

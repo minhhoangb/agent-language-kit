@@ -16,7 +16,8 @@ Read `CODEX_SPEC_english_tracker.md` for requirements and `README.md` for user w
 
 - During chat-first study, the agent tutors the learner and manages inbox/state in the background; manual copy/paste remains a fallback. Python stores, counts, schedules, and summarizes; it makes no AI/API calls and needs no network at runtime.
 - Keep agent instructions, specification, tutoring prompts, rubrics, error-code descriptions, generated states, and `plan-*-ai.md` in concise English.
-- Communicate with the user in concise Vietnamese. README, CLI help/errors/status, human weekly plans, monthly reports, and level-history reports stay Vietnamese. English tutoring prompts must request Vietnamese teaching/explanations.
+- README files use English (user decision, 2026-12-04).
+- Communicate with the user in concise Vietnamese. CLI help/errors/status, human weekly plans, monthly reports, and level-history reports stay Vietnamese. English tutoring prompts must request Vietnamese teaching/explanations.
 - Preserve original study data, identifiers, and Vietnamese `meaning_vi`. New AI-authored ISSUE descriptions/notes use English; update existing issues by stable W-017 codes from Writing state; legacy text updates reuse the exact original wording.
 
 Every generated inbox block must start with @date YYYY-MM-DD for the actual session date.

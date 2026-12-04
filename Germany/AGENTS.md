@@ -19,7 +19,8 @@ is export-only. No GUI, audio recognition or automatic pronunciation assessment.
 ## Language policy (user decision, 2026-11-28)
 - AI-facing instructions, technical specifications, tutoring prompts, rubrics,
   code descriptions, generated `state.md`, and `plan-*-ai.md`: concise English.
-- User conversation, README, CLI help/errors/status, human weekly plans, monthly
+- README files use English (user decision, 2026-12-04).
+- User conversation, CLI help/errors/status, human weekly plans, monthly
   reports and level-history reports: Vietnamese.
 - English tutoring prompts explicitly require Vietnamese explanations and German
   examples within the current skill level, de-DE. Never teach through English.

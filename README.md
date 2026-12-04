@@ -1,49 +1,49 @@
 # Agent Language Kit
 
-Học ngoại ngữ cùng AI và theo dõi sự tiến bộ qua từng buổi.
+Learn languages with AI and track your progress from session to session.
 
-Bạn trò chuyện, làm bài và nhận góp ý bằng tiếng Việt. AI giúp chọn bài phù hợp, ghi nhớ những lỗi bạn hay mắc và lưu kết quả để buổi sau học tiếp.
+You chat, complete exercises, and receive feedback in Vietnamese. The AI helps choose suitable tasks, remembers your recurring errors, and saves your results so you can continue next time.
 
-## Trước tiên, hãy nhờ AI đánh giá trình độ
+## Start by asking the AI to assess your level
 
-Bạn có thể nói:
+You can say:
 
-> Hãy đánh giá trình độ hiện tại của tôi trước, rồi cùng tôi chọn cách học phù hợp với mục tiêu và thời gian của tôi.
+> Assess my current level first, then help me choose an approach that fits my goals and available time.
 
-AI sẽ hỏi về việc học trước đây và đưa một số bài ngắn. Ngữ pháp, từ vựng, đọc, viết, nghe và nói được xem xét riêng, vì bạn có thể mạnh ở kỹ năng này nhưng yếu ở kỹ năng khác. Việc đánh giá có thể chia qua vài buổi.
+The AI will ask about your learning experience and offer short tasks. Grammar, Vocabulary, Reading, Writing, Listening, and Speaking are assessed separately: you may be stronger in some skills than others. The diagnostic can span several sessions.
 
-Bạn và AI cùng thống nhất mức bắt đầu. Những mức có sẵn trong dự án chưa phải là trình độ của bạn. Kết quả đánh giá chỉ giúp chọn bài học, không thay thế chứng chỉ ngoại ngữ.
+You and the AI agree on starting levels together. The levels supplied with the project are setup values, not evidence of your ability. The assessment helps select lessons; it does not replace a language certificate.
 
-## Bắt đầu sử dụng
+## Getting started
 
-1. Tải toàn bộ dự án về máy và giải nén.
-2. Dùng một trợ lý AI có thể đọc, lưu tệp và chạy công cụ trên máy tính của bạn.
-3. Mở thư mục ngôn ngữ muốn học: **English** cho tiếng Anh, **Germany** cho tiếng Đức hoặc **Spanish** cho tiếng Tây Ban Nha.
-4. Nhờ AI chuẩn bị dự án trên máy và đánh giá trình độ trước buổi học đầu tiên.
+1. Download and extract the entire project.
+2. Use an AI assistant that can read and save files and run tools on your computer.
+3. Open the folder for the language you want to learn: **English**, **Germany** for German, or **Spanish**.
+4. Ask the AI to prepare the project on your computer and assess your level before your first lesson.
 
-AI sẽ giúp chuẩn bị những tệp cần thiết để lưu kết quả. Bạn không cần tự tạo chúng hay biết lập trình để học.
+The AI will prepare the files needed to save your results. You do not need to create them yourself or know how to code.
 
-## Mỗi buổi học diễn ra thế nào?
+## What happens during a lesson?
 
-Chỉ cần nói điều bạn muốn học hoặc thời gian bạn có, chẳng hạn:
+Simply tell the AI what you want to study or how much time you have, for example:
 
-- “Hôm nay tôi có 15 phút.”
-- “Học tiếp bài hôm trước.”
-- “Sửa giúp tôi đoạn văn này.”
-- “Dạo này tôi tiến bộ thế nào?”
+- “I have 15 minutes today.”
+- “Continue the previous lesson.”
+- “Help me correct this paragraph.”
+- “How have I been progressing lately?”
 
-AI chọn một bài vừa sức, chờ bạn làm rồi sửa và giải thích. Khi có kết quả, AI lưu lại và gợi ý bước tiếp theo. Bạn không phải tự mở các tệp để chép kết quả sau mỗi buổi.
+The AI chooses a manageable task, waits for your answer, then corrects it and explains. Once there are real results, it saves them and suggests a next step. You do not need to open files and copy results after each session.
 
-Với nghe và nói, bạn cần kể lại mình đã luyện gì và gặp khó khăn ở đâu. Công cụ giúp ghi chép quá trình luyện tập; không tự nghe và chấm phát âm của bạn.
+For Listening and Speaking, describe what you practiced and what you found difficult. The tracker journals your practice; it does not listen to or automatically grade your pronunciation.
 
-## Kết quả học được lưu ở đâu?
+## Where are learning results saved?
 
-Kết quả được lưu trên máy của bạn. Mỗi người có lịch sử học riêng; tải dự án về không mang theo bài làm của người khác.
+Results stay on your computer. Each learner has their own study history; downloading the project does not include another person's work.
 
-Các tệp lưu kết quả sẽ được tạo khi bắt đầu sử dụng. Chúng không tự được đưa lên GitHub cùng dự án. Nếu muốn giữ một bản dự phòng hoặc chuyển sang máy khác, hãy nhờ AI giúp sao lưu kết quả học.
+Result files are created when you start using the tracker. They are not automatically uploaded to GitHub with the project. Ask the AI to help back up your learning results if you want a spare copy or need to move to another computer.
 
-## Hướng dẫn riêng cho từng ngôn ngữ
+## Language-specific guides
 
-- [Tiếng Anh](English/README.md)
-- [Tiếng Đức](Germany/README.md)
-- [Tiếng Tây Ban Nha](Spanish/README.md)
+- [English](English/README.md)
+- [German](Germany/README.md)
+- [Spanish](Spanish/README.md)

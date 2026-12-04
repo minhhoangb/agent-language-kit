@@ -8,7 +8,7 @@ original 5-week default, embedded-pipe example and Vietnamese AI-prompt requirem
 
 ## 0. Purpose and scope
 Build an offline Python CLI for a Vietnamese student learning German. The learner
-cannot code: provide simple setup, step-by-step Vietnamese README and useful
+cannot code: provide simple setup, step-by-step English README and useful
 Vietnamese errors. Minimum daily practice is only three Writing sentences.
 Project root: `D:/Language/Germany`. Do not read/write sibling language projects
 unless a later explicit user request authorizes cross-project work. Each project
@@ -22,7 +22,8 @@ Excel is a read/filter export, never an input. AI uses compact state, not the fu
 ## 1. Language and output audiences
 - English: AGENTS.md, current specification, technical implementation plan, tutoring
   prompts, rubrics, error-code descriptions, generated state.md and plan-*-ai.md.
-- Vietnamese: user conversation, README, CLI help/errors/status, human weekly plans,
+- README files use English (user decision, 2026-12-04).
+- Vietnamese: user conversation, CLI help/errors/status, human weekly plans,
   monthly reports and level-history reports. Teaching explanations are Vietnamese;
   examples are German within the current skill level, de-DE. No English intermediary.
 - New AI-authored ISSUE descriptions/tracking notes use concise English. Preserve

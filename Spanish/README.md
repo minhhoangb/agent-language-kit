@@ -1,43 +1,45 @@
-# Español Tracker — sổ theo dõi học tiếng Tây Ban Nha
+# Spanish Tracker — track your Spanish learning
 
-Công cụ chạy trên máy Windows, không tự gọi AI hay gửi bài học lên mạng. SQLite là sổ gốc; Excel chỉ để xem/lọc. Sáu kỹ năng có mức riêng; A1 là giá trị khởi tạo trước khi đánh giá đầu vào. Dữ liệu tracker nằm trong thư mục Spanish đã cấu hình.
+This tool runs on Windows. It does not call AI or upload lessons. SQLite is authoritative; Excel is for viewing/filtering only. All six skills have independent levels; A1 is the setup value before diagnostic assessment. Tracker data stays in the configured Spanish directory.
 
-## Người học mới: để AI đánh giá trước khi bắt đầu
+## New learners: get assessed before starting
 
-Hãy nhờ AI đánh giá năng lực tiếng Tây Ban Nha trước, rồi thống nhất mức khởi đầu và kế hoạch học. AI hỏi mục tiêu/kinh nghiệm, đưa từng bài ngắn và đánh giá riêng sáu kỹ năng; không suy cả sáu mức từ một bài viết. Các mức A1 trong `config.yaml` chưa phải kết quả đánh giá của bạn.
+Ask the AI to assess your Spanish first, then agree on starting levels and a study plan. The AI asks about your goals and experience, offers one short task at a time, and assesses all six skills separately. It must not infer all six levels from one writing sample. The A1 levels in `config.yaml` are not your assessment results.
 
-Kỹ năng thiếu bằng chứng được ghi là chưa đánh giá. Listening/Speaking là nhật ký tự báo cáo; không suy khả năng nghe hoặc phát âm từ câu trả lời bằng chữ. Mức AI đề xuất là ước lượng học tập. Với hồ sơ mới chưa có lịch sử, agent giải thích và chỉ đặt mức ban đầu khi bạn đồng ý; hồ sơ đã học phải giữ lịch sử và dùng quy trình xác nhận đổi mức.
+Skills without evidence remain unassessed. Listening/Speaking are self-reported journals; text answers do not establish listening or pronunciation ability. AI placement is a learning estimate. For a new profile without history, the agent explains the estimate and sets initial levels only with your agreement. Existing profiles retain their history and use the confirmed level-change process.
 
-Xem [quy trình bắt đầu chung](../README.md). Khi AI agent có quyền workspace, bạn chỉ trò chuyện và làm bài; agent tự xử lý cấu hình đường dẫn, kiểm tra môi trường và lưu kết quả thật. Các hướng dẫn chạy lệnh/copy bên dưới dành cho thao tác kỹ thuật hoặc chat không có quyền workspace; bạn không phải làm chúng trong buổi học có agent quản lý. Ví dụ trong tài liệu không được nhập thành kết quả học.
+See the [shared onboarding guide](../README.md). With workspace access, you only chat and complete exercises; the agent handles path configuration, environment checks, and saving real results. The command and copying instructions below are for technical use or chats without workspace access; you do not need to perform them during agent-managed lessons. Never import documentation examples as study results.
 
-## Khởi chạy khi đang ở thư mục khác
+## Running from another directory
 
-Dùng đường dẫn đầy đủ tới `run.bat` của dự án Spanish trong PowerShell; không cần chuyển thư mục trước:
+Use the full path to the Spanish project's `run.bat` in PowerShell; you do not need to change directories first:
 
 ```powershell
 & "D:\Language\Spanish\run.bat" --help
 & "D:\Language\Spanish\run.bat" state writing
 ```
 
-Khi đã ở thư mục dự án, dùng `.\run.bat doctor`. Nếu chuyển dự án sang nơi khác, thay đường dẫn trong lệnh. `run.bat` dùng lại `run.cmd`, giữ cách tìm Python, tham số và mã thoát; launcher cũ vẫn hoạt động. Sao chép đầy đủ thư mục dự án, gồm package Python và các launcher, khi chuyển máy.
+Inside the project directory, use `.\run.bat doctor`. If you move the project, update the path in the command. `run.bat` delegates to `run.cmd`, preserving interpreter discovery, arguments, and exit status; the old launcher still works. When moving to another computer, copy the entire project directory, including the Python package and launchers.
 
-Nếu gõ `python tracker.py` ở nơi không có tracker.py, lỗi xuất hiện trước khi mã tracker chạy; thông báo đó thuộc Python và có thể vẫn là tiếng Anh. Dùng đường dẫn đầy đủ tới run.bat ở trên để tránh trường hợp này. Không đổi PATH hoặc cài lại Python chỉ để sửa lỗi thư mục. Khi tracker đã được nạp, thông báo thiếu cấu hình/gói chương trình được viết bằng tiếng Việt và có lệnh run.bat cụ thể.
+If you run `python tracker.py` where tracker.py does not exist, Python fails before tracker code loads; that message comes from Python and may be in English. Use the absolute run.bat path above to avoid this. Do not change PATH or reinstall Python to fix a working-directory error. Once the tracker loads, missing configuration/local-package messages are in Vietnamese and include a concrete run.bat command.
 
-## Một file context cho mỗi kỹ năng
+When `--config` selects another dataset, use an absolute configuration path so changing directories does not change where the file is found.
 
-Khi chat có quyền workspace, AI tự tạo/đọc context và lưu kết quả; bạn chỉ cần trò chuyện, làm bài và cung cấp dữ kiện tự báo cáo. Với chat không có quyền đọc file, tạo gói trước buổi học rồi chỉ dán nội dung một file:
+## One context file per skill
+
+With workspace access, the AI creates/reads context and saves results itself; you only chat, complete exercises, and supply self-reported facts. Without file access, generate a bundle before the lesson and paste the contents of just one file:
 
 ```powershell
 .\run.bat context writing
 ```
 
-File tạo ra là `progress/context-writing.md`. Thay writing bằng grammar, vocabulary, reading, listening hoặc speaking để có file tương ứng. Mỗi lần tạo sẽ làm mới state đúng kỹ năng/cấp độ hiện tại và ghép prompt đang dùng, quy tắc chung, bảng mã, rubric Writing bắt buộc nếu cần, cấu hình kỹ năng và ngày/múi giờ. Các tài liệu đã nhúng nguyên bản không bị chèn thêm lần nữa. Không cần dán thêm prompt/state/rubric riêng.
+The output is `progress/context-writing.md`. Replace writing with grammar, vocabulary, reading, listening, or speaking for another skill. Each run refreshes state for the current skill/level and combines the installed prompt, common rules, error codes, required Writing rubric when applicable, skill configuration, and current date/timezone. Documents already embedded verbatim are not inserted again. You do not need to paste separate prompt/state/rubric files.
 
-Gói mang theo checkpoint đang chờ của đúng kỹ năng và bài dài được lưu qua task_path; không trộn buổi khác hoặc chép lại buổi đã saved. Tài liệu bắt buộc thiếu/rỗng, checkpoint mơ hồ hay đường dẫn ngoài dự án sẽ báo lỗi và giữ gói cũ. File riêng của bạn trùng tên không bị ghi đè. Gói không tự nhập inbox, chấm bài hoặc đổi mức. Tạo lại trước buổi mới để ngày/state không cũ; khi người học chỉ định ngày khác thì dùng @date đúng ngày buổi học.
+The bundle includes the matching skill's pending checkpoint and any long task saved through `task_path`; it does not mix sessions or resume a `saved` session. Missing/empty required documents, ambiguous checkpoints, or paths outside the project produce an error and preserve the old bundle. User-owned files with the same name are not overwritten. Bundling does not ingest the inbox, grade work, or change levels. Regenerate before a new session to keep the date/state current; if the learner specifies another date, use that session date in `@date`.
 
-## 1. Bắt đầu trên máy này
+## 1. Starting on this computer
 
-Mở thư mục `D:\Language\Spanish` trong File Explorer, bấm vào thanh địa chỉ, gõ `powershell`, Enter. Gõ từng lệnh rồi Enter:
+Open `D:\Language\Spanish` in File Explorer, click the address bar, type `powershell`, and press Enter. Run each command:
 
 ```powershell
 .\run.cmd init
@@ -45,16 +47,16 @@ Mở thư mục `D:\Language\Spanish` trong File Explorer, bấm vào thanh đ�
 .\run.cmd status
 ```
 
-`init` bổ sung thư mục còn thiếu và giữ file có sẵn. Thấy thông báo kiểm tra đạt là dùng được. `run.cmd` tự tìm Python đã cài, kể cả khi lệnh tắt `python` trong Windows không chạy được. Không cần sửa code.
+`init` adds missing directories and preserves existing files. Successful checks mean the tracker is ready. `run.cmd` discovers installed Python even when the Windows `python` shortcut fails. You do not need to edit code.
 
-Mọi lệnh bên dưới có thể thay `python tracker.py` bằng `.\run.cmd`. Ví dụ `python tracker.py state writing` tương đương `.\run.cmd state writing`.
+In every command below, `python tracker.py` can be replaced with `.\run.cmd`. For example, `python tracker.py state writing` is equivalent to `.\run.cmd state writing`.
 
-## 2. Cài trên máy Windows mới
+## 2. Installing on a new Windows computer
 
-1. Cài Python **3.10 trở lên** từ trang chính thức Python. Nếu bộ cài có tùy chọn thêm Python vào PATH, bật tùy chọn đó. Mở lại Terminal sau khi cài.
-2. Chép toàn bộ thư mục này đến `D:\Language\Spanish`. Không chép riêng mỗi `tracker.py`.
-3. Mở PowerShell trong thư mục đó như mục 1. Kiểm tra bằng `python --version`. Nếu `python` không có, thử `py --version`; dùng `py` thay `python` trong các lệnh cài bên dưới.
-4. Tạo môi trường riêng và cài ba thư viện (bước này cần mạng; sử dụng hằng ngày không cần mạng):
+1. Install Python **3.10 or later** from the official Python website. Enable the option to add Python to PATH if offered. Reopen Terminal after installation.
+2. Copy this entire directory to `D:\Language\Spanish`; do not copy just `tracker.py`.
+3. Open PowerShell there as in section 1. Check `python --version`. If unavailable, try `py --version` and substitute `py` for `python` in the installation commands below.
+4. Create a private environment and install the three dependencies. Installation requires a network connection; daily use does not:
 
 ```powershell
 python -m venv .venv
@@ -63,79 +65,80 @@ python -m venv .venv
 .\.venv\Scripts\python.exe tracker.py doctor
 ```
 
-Lệnh cài thư viện chuẩn là `pip install -r requirements.txt`; cách dùng `python -m pip` ở trên đảm bảo cài đúng Python. Không cần kích hoạt môi trường; `run.cmd` ưu tiên `.venv` khi có.
+The standard dependency command is `pip install -r requirements.txt`; using `python -m pip` above ensures the correct interpreter. Environment activation is unnecessary; `run.cmd` prefers `.venv` when present.
 
-Nếu chuyển dự án sang đường dẫn khác, sửa khóa `root` trong `config.yaml` trùng thư mục chứa `tracker.py`. Dùng dấu `/` trong đường dẫn YAML, ví dụ `root: D:/Language/Spanish`. Chương trình từ chối cấu hình trỏ ra ngoài dự án.
+If you move the project, set `root` in `config.yaml` to the directory containing `tracker.py`. Use forward slashes in YAML paths, for example `root: D:/Language/Spanish`. The program rejects configuration pointing outside the project.
 
-## 3. Một buổi học Writing từ đầu đến cuối
+## 3. A Writing session from start to finish
 
-1. Tạo gói cho buổi học:
+1. Create the session bundle:
 
 ```powershell
 .\run.bat context writing
 ```
 
-2. Trong chế độ dán file dự phòng, dán duy nhất `progress/context-writing.md` vào chat. Gói đã chứa state đúng mức, prompt/quy tắc chung, rubric 6 chiều, ghi chú tiếng Tây Ban Nha và bảng mã đầy đủ. Khi có workspace, AI tự tạo và đọc gói; không cần dán prompt/state/rubric riêng hoặc DB/Excel.
+2. In the manual fallback, paste only `progress/context-writing.md` into the chat. It includes state at the correct level, the prompt/common rules, the six-dimension rubric, Spanish notes, and complete error codes. With workspace access, the AI generates and reads the bundle itself; do not paste separate prompt/state/rubric files or DB/Excel.
 
-Prompt, rubric, bảng mã dành cho AI và state dùng tiếng Anh ngắn gọn. Chúng vẫn yêu cầu AI giải thích cho bạn bằng tiếng Việt, kèm câu ví dụ tiếng Tây Ban Nha. Nghĩa từ tiếng Việt và nội dung học đã lưu được giữ nguyên.
-3. Nói số phút bạn có, gửi ít nhất 3 câu. AI sẽ nhìn buổi trước, đề xuất một trọng tâm và một bài luyện. Cuối buổi AI chấm riêng 6 chiều và đưa một khối các dòng để lưu.
-4. Mở `inbox.txt` bằng Notepad, dán các dòng bên trong khối code của AI; **không dán dấu ba backtick**. Lưu bằng UTF-8. Mỗi khối inbox của một buổi phải mở đầu bằng `@date YYYY-MM-DD` với ngày học thực tế. Buổi hôm nay dùng ngày địa phương theo cấu hình, trừ khi bạn chỉ định ngày khác; không lấy ngày cũ trong state làm hôm nay. Để tương thích dữ liệu cũ, thiếu @date vẫn được nhập theo ngày mặc định nhưng ingest in cảnh báo tiếng Việt, nêu rõ ngày đang dùng. Khi phục hồi lượt nhập bị gián đoạn, bản ghi đã lưu giữ ngày gốc và không nhập trùng. Ví dụ minh họa:
+   This README and AI-facing prompts, rubrics, error codes, and state use English. AI context remains concise and still requires explanations in Vietnamese with Spanish examples. Vietnamese meanings and stored study content are preserved.
+
+3. State your available minutes and submit at least 3 sentences. The AI reviews the previous session and suggests one focus and one exercise. At the end, it scores the six dimensions separately where supported by evidence and prepares a block of records.
+4. In the manual fallback, open `inbox.txt` in Notepad and paste the lines inside the AI's code block; **do not paste the triple backticks**. Save as UTF-8. Every session block must start with `@date YYYY-MM-DD` for the actual study date. Use the configured local date for today's session unless you specify another date; never treat an old state date as today. Legacy undated records still use the default date, but ingestion prints a Vietnamese warning naming it. Recovery preserves original dates and prevents duplicates. Example:
 
 ```text
 @date 2026-11-28
 ERR | grammar | G-SER-ESTAR | soy cansado | estoy cansado | Estoy cansado. | 1 | writing
-WRITE | 30 | 3 | 10 | grammar=2,vocabulary=3,clarity=3 | grammar | same | buổi đầu
-ISSUE | clarity | ý chưa rõ, cần ví dụ | open
+WRITE | 30 | 3 | 10 | grammar=2,vocabulary=3,clarity=3 | grammar | same | first session
+ISSUE | clarity | unclear idea; needs an example | open
 ```
 
-Đây chỉ là ví dụ; dùng kết quả thật của bạn. Thay ngày và số từ/câu/phút theo buổi thật.
+This is an illustration only; use real results. Replace the date and word/sentence/minute counts with actual session facts.
 
-5. Đóng/lưu Notepad rồi chạy:
+5. Save/close Notepad and run:
 
 ```powershell
 .\run.cmd ingest
 .\run.cmd state writing
 ```
 
-6. Nếu có dòng lỗi, mở `data\inbox_errors.txt` xem lý do. Chỉ sửa dòng còn lại trong `inbox.txt` rồi chạy `ingest` lại. Các dòng lưu thành công đã được archive và rút khỏi inbox. Chỉ thị ngày được giữ khi còn dòng lỗi cần ngày đó, được dọn khi đã xử lý hết. Dán trùng cùng ngày được bỏ qua.
-7. Xem `Writing\A1\tracking.xlsx` nếu muốn; đóng Excel trước lần nhập sau để bản xem được cập nhật.
+6. For invalid lines, check `data\inbox_errors.txt`. Correct only the remaining lines in `inbox.txt` and rerun `ingest`. Successfully saved lines have been archived and removed from the inbox. Date directives remain while invalid lines need them and are removed when fully processed. Same-date duplicates are skipped.
+7. Optionally view `Writing\A1\tracking.xlsx`; close Excel before the next import so the view can be updated.
 
-Các kỹ năng khác dùng cùng quy trình, thay tên prompt/state. Listening và Speaking chỉ ghi nhật ký do bạn tự chấm; AI không nghe/chấm phát âm tự động.
+Other skills use the same workflow with the corresponding prompt/state. Listening and Speaking only journal your self-ratings; AI does not automatically listen or grade pronunciation.
 
-## 4. Các lệnh thường dùng
+## 4. Common commands
 
-Tất cả có `--help`, ví dụ `.\run.cmd promote --help`.
+All commands have `--help`, for example `.\run.cmd promote --help`.
 
-| Lệnh | Khi nào dùng / kết quả |
+| Command | When to use it / result |
 |---|---|
-| `python tracker.py init` | Lần đầu; có thể chạy lại, không ghi đè file đã có |
-| `python tracker.py doctor` | Kiểm tra thư viện, cấu hình, DB, thư mục, quyền ghi |
-| `python tracker.py ingest` | Nhận dữ liệu từ inbox, cập nhật lỗi và Excel; sao lưu DB mỗi ngày |
-| `python tracker.py watch` | Chờ inbox ổn định ≥3 giây sau khi lưu rồi tự nhập; Ctrl+C để dừng |
-| `python tracker.py status` | Mức từng kỹ năng, chuỗi ngày viết, lỗi, từ đến hạn |
-| `.\run.bat context writing` | Tạo một file context Writing; thay bằng kỹ năng cần dùng |
-| `python tracker.py state writing` | Sinh/in bộ nhớ Writing ở mức hiện tại |
-| `python tracker.py state all` | Sinh bộ nhớ cả sáu kỹ năng |
-| `python tracker.py plan` | Kế hoạch tuần trong `progress`, chia thời gian theo mức và điểm yếu |
-| `python tracker.py report 2026-11` | So tháng 11/2026 với tháng trước, báo cáo ngắn |
-| `python tracker.py report 2026-11 --level A1` | Lọc dữ liệu theo mức kỹ năng tại thời điểm ghi |
-| `python tracker.py check-level reading` | Giải thích từng điều kiện làm bài kiểm tra |
-| `python tracker.py promote reading --test-passed` | Sau khi bạn đã qua bài kiểm tra; trả lời `y` để lên mức kế |
-| `python tracker.py demote reading` | Khi thấy quá sức; trả lời `y` để giảm một mức |
-| `python tracker.py export` | Xuất lại Excel cho mọi mức có dữ liệu và mức hiện tại |
-| `python tracker.py backup` | Sao lưu DB ngay; giữ 14 bản theo ngày mặc định |
+| `python tracker.py init` | First-time setup; safe to rerun without overwriting existing files |
+| `python tracker.py doctor` | Check dependencies, configuration, DB, directories, and write access |
+| `python tracker.py ingest` | Import inbox data, update errors and Excel, and back up the DB daily |
+| `python tracker.py watch` | Ingest after the saved inbox is stable for at least 3 seconds; Ctrl+C stops it |
+| `python tracker.py status` | Show independent skill levels, Writing streak, errors, and due words |
+| `.\run.bat context writing` | Create one Writing context file; substitute the required skill |
+| `python tracker.py state writing` | Generate/print Writing memory at its current level |
+| `python tracker.py state all` | Generate memory for all six skills |
+| `python tracker.py plan` | Create a weekly plan in `progress`, allocating time by level and weaknesses |
+| `python tracker.py report 2026-11` | Briefly compare November 2026 with the preceding month |
+| `python tracker.py report 2026-11 --level A1` | Filter by the skill level recorded at ingestion |
+| `python tracker.py check-level reading` | Explain each condition for taking a level test |
+| `python tracker.py promote reading --test-passed` | After passing a test, answer `y` to advance one level |
+| `python tracker.py demote reading` | If the level is too difficult, answer `y` to drop one level |
+| `python tracker.py export` | Regenerate Excel for all levels with data and current levels |
+| `python tracker.py backup` | Back up the DB now; retain 14 daily copies by default |
 
-Tên kỹ năng: `grammar`, `vocabulary`, `reading`, `writing`, `listening`, `speaking`. Không cần lên cùng mức. Lên mức không xóa lỗi cũ hoặc lịch sử. C1 là mức cao nhất.
+Skill names: `grammar`, `vocabulary`, `reading`, `writing`, `listening`, `speaking`. They need not share a level. Promotion does not remove old errors or history. C1 is the maximum level.
 
-Lệnh `plan` tạo hai bản: `progress\plan-YYYY-Www.md` bằng tiếng Việt để bạn đọc; `progress\plan-YYYY-Www-ai.md` bằng tiếng Anh để dán cho AI. Báo cáo tháng, hướng dẫn và thông báo dòng lệnh vẫn bằng tiếng Việt. Bảng mã có bản tiếng Việt tại `reference\error_codes_vi.md` để tra cứu.
+`plan` creates two copies: `progress\plan-YYYY-Www.md` in Vietnamese for the learner and `progress\plan-YYYY-Www-ai.md` in English for the AI. Monthly reports and CLI messages remain in Vietnamese. A Vietnamese error-code reference is available at `reference\error_codes_vi.md`.
 
-Khi hỏi đổi mức, `y` là đồng ý; `n` hoặc câu trả lời khác là hủy. Không có `--test-passed` thì lệnh lên cấp bị từ chối trước khi hỏi. Số liệu đủ điều kiện chỉ gợi ý làm kiểm tra; xác nhận đã thi đỗ của bạn là quyết định cuối cùng, kể cả khi lịch sử thống kê chưa đủ.
+For level changes, `y` confirms; `n` or any other answer cancels. Promotion without `--test-passed` is rejected before confirmation. Eligibility statistics only suggest taking a test; your confirmation of a genuinely passed test is decisive even if statistical history is incomplete.
 
-## 5. Inbox và từ vựng
+## 5. Inbox and vocabulary
 
-Mỗi dòng có một thẻ, các trường cách nhau bằng `|`. Nội dung trường dùng `/` thay `|`. Dòng bắt đầu `#` là ghi chú; `@date 2026-11-28` đặt ngày cho các dòng tiếp theo. Không sửa ngày thật để tạo streak.
+Each line has one tag with fields separated by `|`. Replace literal content pipes with `/`. Lines starting with `#` are comments. `@date 2026-11-28` sets the date for following lines. Do not alter actual dates to create a streak.
 
-Các thẻ hỗ trợ: `ERR`, `PASS`, `WRITE`, `ISSUE`, `VOCAB`, `VTEST`, `READ`, `EXERCISE`, `LISTEN`, `SPEAK`, `TEST`. Mỗi prompt có cú pháp cần dùng. Định dạng đầy đủ nằm ở [mục 3 — Inbox protocol](docs/CODEX_SPEC_spanish_tracker.md#3-inbox-protocol); mục 6 của đặc tả là Grammar và lỗi từ vựng.
+Supported tags: `ERR`, `PASS`, `WRITE`, `ISSUE`, `VOCAB`, `VTEST`, `READ`, `EXERCISE`, `LISTEN`, `SPEAK`, `TEST`. Each prompt provides its required syntax. The complete format is in [section 3 — Inbox protocol](docs/CODEX_SPEC_spanish_tracker.md#3-inbox-protocol); section 6 covers Grammar and lexical errors.
 
 ```text
 @date YYYY-MM-DD
@@ -144,73 +147,74 @@ VTEST | la mano | recognize | pass
 VTEST | la mano | use | fail
 ```
 
-Nhập VOCAB trước VTEST. Danh từ nên kèm mạo từ và giống; thiếu vẫn lưu nhưng có cảnh báo. Dấu được giữ nguyên: `esta` và `está` khác nhau. `recognize` và `use` có lịch riêng; đúng lên ngăn, sai về ngăn 1. Nếu dùng sai từ đã có, ngăn use về 1 và cần ôn ngay. Từ vượt mức vẫn lưu, chưa được chọn ôn. Giới hạn từ mới/tuần áp dụng cho gợi ý kế hoạch, không chặn bạn lưu từ.
+The `meaning_vi` field intentionally contains a Vietnamese gloss.
 
-PASS chỉ cho mục lỗi đã có. Nếu một cụm khớp nhiều mục, sửa thành mã/cụm đủ rõ; công cụ không tính đúng nhầm. EXERCISE grammar đạt ngưỡng sẽ tự tạo lần pass cho mã; không ghi thêm PASS cho cùng bài.
+Import VOCAB before VTEST. Nouns should include article and gender; missing information warns but still saves. Accents are preserved: `esta` and `está` are distinct. `recognize` and `use` have separate schedules; success advances a box, failure resets it to 1. Misusing a known word resets its use box to 1 and makes review due immediately. Above-level words are saved but not selected for review yet. Weekly new-word limits guide plan suggestions; they do not block saving words.
 
-## 6. Cấu hình và cách tính
+PASS applies only to an existing error item. If a phrase matches several items, use an unambiguous code/phrase; the tracker will not guess a pass. A qualifying grammar EXERCISE creates a pass for its code automatically; do not add PASS for the same exercise.
 
-Reading là HAI chat mỗi tuần theo cấu hình hiện tại (`reading.weekly_texts: 2`). Đọc hằng ngày là tự đọc, không tính thêm chat. Phút Reading trong bảng phân bổ hằng ngày là thời gian tự đọc, không phải số chat. Chỉ ghi READ khi có bài đọc và câu trả lời thực tế được chấm; không tạo kết quả hoàn thành cho việc tự đọc chưa được đánh giá.
+## 6. Configuration and calculations
 
-Giới hạn state Vocabulary: tối đa 5 từ ôn và 5 từ hay quên; cấu hình ít hơn vẫn được giữ, giá trị cũ 15 hoặc lớn hơn được hạ xuống 5 kèm cảnh báo. Chỉ rút phần hiển thị từ/nghĩa; không xóa từ, đổi lịch ôn hoặc giảm số đếm đến hạn. Nội dung đầy đủ còn trong DB, không dùng từ bị cắt làm khóa VTEST. Kích thước không tăng theo toàn bộ lịch sử, nhưng vẫn có thể dao động vì nội dung và số chữ số trong thống kê.
+Reading uses TWO chats per week under the current configuration (`reading.weekly_texts: 2`). Daily independent reading is self-study and does not add chats. Reading minutes in daily allocations are self-study budgets, not chat counts. Record READ only after an actual text and answers have been assessed; do not create completed results for unassessed self-study.
 
-Mở `config.yaml` bằng Notepad. Đừng đổi tên khóa; dùng khoảng trắng, không dùng Tab. Các mục thường sửa:
+Vocabulary state displays at most 5 due and 5 most-forgotten words. Smaller configured limits are preserved; legacy values of 15 or other values above 5 are clamped to 5 with a warning. Only displayed word/meaning previews are shortened; no words, schedules, or due counts are removed. Full content remains in the DB; never use a truncated word as a VTEST key. Output size does not grow with the full history but can vary with content and the number of digits in statistics.
 
-- `levels`: mức riêng từng kỹ năng. Dùng lệnh promote/demote để có lịch sử; sửa tay chỉ phù hợp lúc thiết lập ban đầu.
-- `weekly_plan.minutes_per_day`: tổng thời gian mỗi ngày; mặc định 60.
-- `weekly_plan.min_daily_writing_sentences`: mặc định 3 câu.
-- `variety`: mặc định `es-419`, cũng hỗ trợ `es-ES`. State hiện tại được ưu tiên nếu prompt cũ ghi biến thể khác.
-- Ngưỡng từng module, khoảng ôn, hệ số ưu tiên và số bản backup đều có trong config.
+Open `config.yaml` in Notepad. Keep key names unchanged and use spaces rather than tabs. Common settings:
 
-Khóa thiếu/giá trị không an toàn sẽ có cảnh báo và dùng mặc định. YAML hỏng hoặc `root` sai thì dừng trước khi nhập dữ liệu. `init` không tự sửa đè config/prompts bạn đã chỉnh.
+- `levels`: independent skill levels. Use promote/demote to preserve level-change history; manual edits are suitable only for initial setup.
+- `weekly_plan.minutes_per_day`: total daily time; default 60.
+- `weekly_plan.min_daily_writing_sentences`: default 3 sentences.
+- `variety`: defaults to `es-419`; `es-ES` is also supported. Current state takes precedence over an older prompt naming another variety.
+- Module thresholds, review intervals, priority weights, and backup retention are all in config.
 
-Các lựa chọn để hiểu số liệu:
+Missing/unsafe settings produce warnings and safe defaults. Malformed YAML or an invalid `root` stops processing before ingestion. `init` does not overwrite customized config/prompts.
 
-Mỗi ISSUE Writing có mã ổn định như `W-017` trong state, riêng cho từng dự án ngôn ngữ. Đóng bằng `ISSUE | W-017 | resolved`, ghi nhận lại/mở lại bằng `ISSUE | W-017 | open`; lấy mã có sẵn, không tự đặt mã. Vấn đề mới vẫn dùng `ISSUE | dimension | text | open`; định dạng cũ được giữ tương thích. Schema 1 tự chuyển sang 2 khi mở DB, cấp mã cho vấn đề cũ, giữ nguyên lịch sử và biên nhận; làm mới state hoặc nhập lùi ngày không đổi mã.
+Each Writing ISSUE has a stable code such as `W-017` in state, scoped to its language project. Close it with `ISSUE | W-017 | resolved`; record/reopen it with `ISSUE | W-017 | open`. Use an existing code rather than inventing one. New issues still use `ISSUE | dimension | text | open`; legacy syntax remains supported. Opening a schema 1 DB automatically migrates it to schema 2, assigning codes to old issues while preserving history and receipts. Refreshing state or importing backdated records does not change codes.
 
-- ISSUE gắn ngày; format không có mã buổi. Nếu học nhiều lượt cùng ngày, nên gộp thành một WRITE để vấn đề lặp phản ánh rõ nhất. Theo đặc tả, mỗi WRITE cùng ngày đều tham chiếu toàn bộ ERR source=writing ngày đó.
-- Chuỗi ngày viết tính liên tục đến hôm nay, hoặc hôm qua nếu hôm nay chưa viết. Tuần bắt đầu thứ Hai. Chạy plan vào Chủ nhật sẽ lập tuần kế tiếp.
-- Điều kiện Grammar cần có bài tập làm bằng chứng trong từng tuần; Vocabulary kiểm tra số từ dùng được duy trì từng ngày trong các tuần yêu cầu. Lịch sử vẫn giữ khi đổi mức.
-- Reading/Listening lưu riêng mức bài/nguồn và mức kỹ năng lúc nhập.
-- Báo cáo nhớ sau 7/30 ngày chỉ tính lượt ôn cách lượt trước cùng chế độ ít nhất 7/30 ngày; chưa đủ mẫu sẽ ghi “chưa có”. Báo cáo tháng tổng hợp mọi mức để so tổng hoạt động; điều kiện lên cấp dùng mức hiện tại.
-- State dưới 350 từ; kế hoạch/báo cáo thiết kế ngắn khoảng một trang, số trang in thực tế phụ thuộc phông/cỡ giấy của ứng dụng mở Markdown.
+Interpretation notes:
 
-## 7. Dữ liệu, sao lưu và sửa lỗi
+- ISSUE records are date-based and have no session identifier. If studying several times on one day, combine the work into one WRITE for the clearest recurring-issue tracking. Under the specification, every same-day WRITE references all that day's source=writing ERR records.
+- The Writing streak runs through today, or yesterday if you have not written today. Weeks start on Monday. Running plan on Sunday targets the following week.
+- Grammar eligibility requires exercise evidence in each week; Vocabulary checks usable-word counts maintained daily across the required weeks. History survives level changes.
+- Reading/Listening store text/source level separately from the skill level at ingestion.
+- Retention after 7/30 days counts only reviews separated from the previous same-mode review by at least 7/30 days; insufficient samples are reported as unavailable. Monthly reports aggregate all levels to compare total activity; promotion eligibility uses the current level.
+- State stays under 350 words. Plans/reports target about one page; printed page count depends on the Markdown viewer's font and paper settings.
 
-`data\tracker.db` là dữ liệu chính. Không sửa DB bằng Excel. Chép cả thư mục Spanish nếu muốn sao lưu thủ công toàn bộ, gồm config, prompt, thẻ và lịch sử. Backup tự động chỉ sao lưu DB; mỗi ngày một bản, lệnh backup chủ động cập nhật bản hôm đó. Giữ 14 bản theo ngày mặc định.
+## 7. Data, backups, and troubleshooting
 
-| Thông báo / tình huống | Cách xử lý |
+`data\tracker.db` is authoritative. Do not edit the DB through Excel. Copy the entire Spanish directory for a full manual backup, including config, prompts, cards, and history. Automatic backups cover the DB only, one per day; an explicit backup command updates that day's copy. The default retention is 14 daily copies.
+
+| Message / situation | Resolution |
 |---|---|
-| Không tìm được python | Dùng `.\run.cmd`; nếu chưa có Python thì làm mục 2 |
-| Thiếu yaml/openpyxl | Cài `requirements.txt` bằng đúng Python đang chạy, xem mục 2 |
-| Mã lỗi không hợp lệ | Dùng mã trong `reference\error_codes.md`, chẳng hạn G-SER-ESTAR; không dùng G-TENSE-PRESENT |
-| Điểm hoặc ngày sai | Sửa dòng còn trong inbox; xem lý do tiếng Việt ở inbox_errors.txt |
-| Excel đang mở | Đóng file rồi `.\run.cmd export`; dữ liệu nhập đã lưu trong DB |
-| Một lệnh khác đang chạy | Chờ lệnh đó xong; watch và lệnh nhập cùng lúc không ghi chồng |
-| Không có dữ liệu trong state | Chưa nhập buổi học ở mức này; kiểm tra config và status |
-| DB hỏng/không mở được | Dừng watch, giữ bản DB lỗi, phục hồi từ backup như bên dưới |
-| Đang nhập thì máy tắt | Chạy ingest lại; hash và nhật ký phục hồi ngăn nhập trùng, kể cả qua ngày hôm sau |
-| Có inbox_pending.json / level_change_pending.json | Đừng xóa vội; chạy lại để chương trình tự hoàn tất. Nếu báo file đã sửa tay, chép cả inbox/config và file pending ra bản lưu trong Spanish trước khi đối chiếu |
+| Python not found | Use `.\run.cmd`; if Python is not installed, follow section 2 |
+| Missing yaml/openpyxl | Install `requirements.txt` with the interpreter used by the tracker; see section 2 |
+| Invalid error code | Use `reference\error_codes.md`, for example G-SER-ESTAR; do not use G-TENSE-PRESENT |
+| Invalid score or date | Correct the remaining inbox line; see Vietnamese reasons in inbox_errors.txt |
+| Excel is open | Close it and run `.\run.cmd export`; imported data is already saved in the DB |
+| Another command is running | Wait for it; watch and ingestion do not overwrite each other's writes |
+| Empty state | No session has been imported at this level yet; check config and status |
+| Damaged/unopenable DB | Stop watch, preserve the damaged DB, and restore a backup as below |
+| Computer shuts down during ingestion | Rerun ingest; hashes and recovery receipts prevent duplicates, including on the next day |
+| inbox_pending.json / level_change_pending.json exists | Keep it and rerun so recovery can finish. If manual edits are reported, first copy inbox/config and pending files to a backup within Spanish before comparing them |
 
-Để khôi phục DB:
+To restore the DB:
 
-1. Dừng watch bằng Ctrl+C, đóng các cửa sổ đang chạy tracker.
-2. Đổi tên `data\tracker.db` thành `tracker-damaged.db` để giữ lại.
-3. Chọn một bản `data\backups\tracker-YYYY-MM-DD.db`, **copy** thành `data\tracker.db`.
-4. Chạy `.\run.cmd doctor`, rồi `state all` và `export`. Đối chiếu ngày backup với mức trong config; nếu có đổi mức sau backup thì chỉnh lại mức cho đúng.
-5. Bản backup chụp trước lượt ingest đầu ngày có thể chưa có buổi mới. Chỉ khôi phục các dòng sau ngày backup từ archive vào inbox khi cần; giữ cả @date gốc, dòng đã có sẽ được bỏ qua.
+1. Stop watch with Ctrl+C and close running tracker windows.
+2. Rename `data\tracker.db` to `tracker-damaged.db` to preserve it.
+3. Select `data\backups\tracker-YYYY-MM-DD.db` and **copy** it to `data\tracker.db`.
+4. Run `.\run.cmd doctor`, then `state all` and `export`. Compare the backup date with config levels; reconcile levels if they changed after the backup.
+5. A backup taken before the day's first ingest may omit newer sessions. Replay only missing records after the backup from archive to inbox when needed, preserving original `@date` directives. Existing records are skipped.
 
-Không xóa `data\inbox_archive` hoặc file lạ trong thư mục học. Những thư mục mức A1–C1 vốn có ở gốc được giữ nguyên; công cụ bổ sung cấu trúc `Grammar\A1`, `Writing\A1`… theo đặc tả.
+Do not delete `data\inbox_archive` or unknown study files. Existing root-level A1–C1 directories are preserved; the tool adds the specified `Grammar\A1`, `Writing\A1`, and other skill/level directories.
 
-## 8. Kiểm thử (không dùng dữ liệu học thật)
+## 8. Testing (never use real study data)
 
-Trong môi trường đã cài thư viện:
+With dependencies installed:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp .test_tmp
 ```
 
-Nếu không tạo `.venv`, thay bằng Python đang chạy được. Mọi DB test nằm trong thư mục tạm; fixture mẫu có đủ 11 thẻ và dòng sai ở `tests\fixtures\inbox_all.txt`. Không copy fixture vào inbox thật chỉ để thử.
+If you did not create `.venv`, substitute a working Python interpreter. All test DBs use temporary directories. The sample fixture `tests\fixtures\inbox_all.txt` contains all 11 tags and invalid lines. Do not copy it into a real inbox merely to test the tracker.
 
-Code chia theo sáu module trong `lang_tracker\modules`. Chỉ dẫn cho agent nằm trong `AGENTS.md`; đặc tả hiện hành và ghi chú triển khai cho AI nằm ở `docs\CODEX_SPEC_spanish_tracker.md` và `docs\implementation-plan.md` bằng tiếng Anh. Kết quả kiểm thử cho bạn đọc nằm ở `docs\verification.md`. Bản tiếng Việt trước khi chuyển đổi được giữ tại `docs\archive\pre-english` để đối chiếu.
-
+Code is divided into six modules in `lang_tracker\modules`. Agent guidance is in `AGENTS.md`; the current English specification and implementation notes are `docs\CODEX_SPEC_spanish_tracker.md` and `docs\implementation-plan.md`. Human-readable verification results are in `docs\verification.md`. Historical Vietnamese originals are retained in `docs\archive\pre-english` for comparison.

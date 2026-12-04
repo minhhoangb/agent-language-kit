@@ -1,6 +1,6 @@
 # English Tracker — maintained specification
 
-English reference for coding agents, updated from the user's original specification and subsequent explicit decisions. `AGENTS.md` summarizes working rules; `README.md` explains usage in Vietnamese. No Downloads file is required at runtime.
+English reference for coding agents, updated from the user's original specification and subsequent explicit decisions. `AGENTS.md` summarizes working rules; `README.md` explains usage in English. No Downloads file is required at runtime.
 
 ## 1. Purpose and implementation status
 
@@ -13,7 +13,8 @@ Do not add AI API calls, runtime networking, a GUI/web app, generated lessons in
 ## 2. Language and simplicity
 
 - English: AGENTS/specification, `prompts/*.md`, rubric/reference descriptions, every generated `state.md`, and `progress/plan-YYYY-Www-ai.md`.
-- Vietnamese: user conversation, README, CLI help/errors/status/eligibility, human weekly plans, monthly reports, and level-history reports. English prompts must ask the chat AI to teach/explain in Vietnamese.
+- README files use English (user decision, 2026-12-04).
+- Vietnamese: user conversation, CLI help/errors/status/eligibility, human weekly plans, monthly reports, and level-history reports. English prompts must ask the chat AI to teach/explain in Vietnamese.
 - Preserve original learner data, identifiers, and Vietnamese `meaning_vi`. New AI-authored ISSUE descriptions/notes use English; updates use stable Writing issue codes; legacy text updates reuse exact wording, including old Vietnamese text.
 - State files stay below 350 words; human plans/reports stay about one page. Never ask the tutoring AI to read the full DB or Excel history.
 - Prefer standard Python; runtime dependencies are PyYAML/openpyxl, with pytest for tests. Use sqlite3 without an ORM, pathlib, explicit UTF-8, and simple readable code. Short Vietnamese business-rule comments/docstrings are allowed.

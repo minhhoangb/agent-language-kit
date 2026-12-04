@@ -17,7 +17,8 @@ results pasted into inbox, stores facts, calculates metrics/priorities, schedule
 
 Language policy, latest user decision:
 - AI instructions/specifications/prompts/rubrics/code descriptions, state files and AI weekly-plan copies: concise English.
-- User conversation, README, CLI help/errors/status, human weekly plans/monthly reports: Vietnamese.
+- README files use English (user decision, 2026-12-04).
+- User conversation, CLI help/errors/status, human weekly plans/monthly reports: Vietnamese.
 - Tutoring prompts explicitly require Vietnamese teaching/explanations and level-appropriate Spanish examples;
   no English intermediary. New AI-authored ISSUE descriptions/tracking notes use English. Reuse existing ISSUE
   codes from state for updates; legacy text updates reuse exact wording. Keep original learner sentences, Spanish words/examples and Vietnamese `meaning_vi` unchanged.
