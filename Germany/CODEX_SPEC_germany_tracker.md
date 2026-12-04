@@ -145,6 +145,13 @@ passes after latest fail. A fail after FIXED becomes REOPENED. Pure lifecycle
 replays events against explicit today. Recalculate after ingest/state/plan.
 EXERCISE above configured accuracy contributes a pass; do not double-count a
 separate PASS for that same attempt. Missing/ambiguous PASS targets are rejected.
+Refresh reconciles exercise-derived pass evidence by the exercise's stable hash
+against failures dated at or before that exercise, across levels. Backdated ERR
+imports therefore recover missing evidence without reimporting exercises. Reuse
+the same matching/ambiguity rules; retract only derived evidence if a recovered
+failure makes its target ambiguous. Preserve explicit PASS rows and ingestion
+receipts. Repeated refresh must not duplicate passes or unchanged status history;
+the lifecycle still enforces latest-failure boundaries, spacing and clean weeks.
 
 Priority = fails30d*w30 + fails7d*w7 + reopened bonus + recent severity2 bonus
 − clean14d penalty. Exclude FIXED; maintain separate grammar and lexical rankings.

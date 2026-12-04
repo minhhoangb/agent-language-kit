@@ -73,6 +73,11 @@ class Grammar(Module):
                 insert(self.con,'errors',row)
 
     def _pass(self, row, target, source, allow_missing=False):
+        record = self._pass_record(row,target,source,allow_missing)
+        if record:
+            insert(self.con,'errors',record)
+
+    def _pass_record(self, row, target, source, allow_missing=False):
         matches = self.con.execute('SELECT * FROM errors WHERE result="fail" AND date<=? AND (code=? OR key=? OR lower(wrong)=?) ORDER BY date DESC,id DESC',
                                    (row['date'],target.upper(),normalize(target),normalize(target))).fetchall()
         distinct = {(m['area'],m['key']):dict(m) for m in matches}
@@ -88,9 +93,30 @@ class Grammar(Module):
         record.update(result='pass',source=source)
         if allow_missing:
             record['line_hash'] = hashlib.sha256((row['line_hash']+'pass').encode()).hexdigest()
-        insert(self.con,'errors',record)
+        return record
+
+    def _reconcile_exercises(self):
+        for exercise in self.con.execute('SELECT * FROM exercises WHERE module="grammar" ORDER BY date,id').fetchall():
+            digest = hashlib.sha256((exercise['line_hash']+'pass').encode()).hexdigest()
+            record = None
+            if exercise['correct']/exercise['total'] >= self.config['grammar']['fixed_min_exercise_accuracy']:
+                try:
+                    record = self._pass_record(exercise,exercise['code_or_topic'],'exercise',allow_missing=True)
+                except ValueError:
+                    # Backdated failures can make a previously unique target ambiguous.
+                    pass
+            old = self.con.execute('SELECT * FROM errors WHERE line_hash=?',(digest,)).fetchone()
+            if record is None:
+                if old:
+                    self.con.execute('DELETE FROM errors WHERE id=?',(old['id'],))
+            elif not old:
+                insert(self.con,'errors',record)
+            elif any(old[k] != v for k,v in record.items()):
+                self.con.execute('UPDATE errors SET '+','.join(k+'=?' for k in record)+' WHERE id=?',
+                                 tuple(record.values())+(old['id'],))
 
     def refresh(self):
+        self._reconcile_exercises()
         groups = {}
         for event in self.rows('errors',False)[::-1]:
             groups.setdefault((event['area'],event['key']),[]).append(event)

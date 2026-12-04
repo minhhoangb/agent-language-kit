@@ -79,16 +79,46 @@ class Grammar(Module):
             item_id = self.db.execute('SELECT id FROM error_items WHERE area=? AND key=?', (data['area'],key)).fetchone()[0]
             insert(self.db, 'errors', {**common, **data, 'item_id': item_id, 'result': 'fail'})
 
-    def _matches(self, key):
-        return [dict(r) for r in self.db.execute('SELECT * FROM error_items WHERE (key=? OR key=?) AND first_seen<=?',
-                                                (key.upper(), normalize(key), str(self.today)))]
+    def _matches(self, key, day=None):
+        return [dict(r) for r in self.db.execute('''SELECT * FROM error_items WHERE (key=? OR key=?)
+            AND EXISTS (SELECT 1 FROM errors WHERE item_id=error_items.id AND result='fail' AND date<=?)''',
+            (key.upper(), normalize(key), str(self.today if day is None else day)))]
 
     def _pass(self, item, source, common, suffix=''):
-        insert(self.db, 'errors', {**common, 'line_hash': common['line_hash']+suffix, 'item_id':item['id'],
+        insert(self.db, 'errors', self._pass_record(item,source,common,suffix))
+
+    def _pass_record(self, item, source, common, suffix=''):
+        return {**common, 'line_hash': common['line_hash']+suffix, 'item_id':item['id'],
             'area':item['area'],'code':item['code'],'wrong':item['display_wrong'],'correct':item['display_correct'],
-            'sentence':'','severity':1,'source':source,'result':'pass'})
+            'sentence':'','severity':1,'source':source,'result':'pass'}
+
+    def _reconcile_exercises(self):
+        for exercise in rows(self.db,'exercises'):
+            if exercise['module'] != 'grammar':
+                continue
+            common = {k:exercise[k] for k in ('date','level','line_hash')}
+            expected = {}
+            if exercise['correct']/exercise['total'] >= self.cfg['grammar']['fixed_min_exercise_accuracy']:
+                for item in self._matches(exercise['code_or_topic'],exercise['date']):
+                    record = self._pass_record(item,'exercise',common,':'+str(item['id']))
+                    expected[record['line_hash']] = record
+            # Only hashes owned by this exercise are derived; standalone PASS stays intact.
+            existing = {r['line_hash']:dict(r) for r in self.db.execute(
+                "SELECT * FROM errors WHERE result='pass' AND source='exercise' AND line_hash LIKE ?",
+                (exercise['line_hash']+':%',))}
+            for digest, old in existing.items():
+                if digest not in expected:
+                    self.db.execute('DELETE FROM errors WHERE id=?',(old['id'],))
+            for digest, record in expected.items():
+                old = existing.get(digest)
+                if old is None:
+                    insert(self.db,'errors',record)
+                elif any(old[k] != v for k,v in record.items()):
+                    self.db.execute('UPDATE errors SET '+','.join(k+'=?' for k in record)+' WHERE id=?',
+                                    tuple(record.values())+(old['id'],))
 
     def refresh(self):
+        self._reconcile_exercises()
         for item in self.items():
             history = self.history(item['id'])
             status, reopened = lifecycle_details(history,self.today,self.cfg['grammar'],item['practicing_week'])
@@ -103,7 +133,8 @@ class Grammar(Module):
                             (item['id'],str(self.today),status))
 
     def items(self):
-        return [dict(r) for r in self.db.execute('SELECT * FROM error_items WHERE first_seen<=?',(str(self.today),))]
+        return [dict(r) for r in self.db.execute('''SELECT * FROM error_items WHERE EXISTS
+            (SELECT 1 FROM errors WHERE item_id=error_items.id AND result='fail' AND date<=?)''',(str(self.today),))]
 
     def history(self, item_id):
         return [dict(r) for r in self.db.execute('SELECT * FROM errors WHERE item_id=? AND date<=? ORDER BY date,id',(item_id,str(self.today)))]

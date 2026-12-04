@@ -184,6 +184,15 @@ week ends without further practice. FIXED requires both no fail for fixed_after_
 fixed_min_passes qualifying passes after the last fail, separated by >=fixed_pass_spacing_days. Passes come from
 PASS or grammar EXERCISE accuracy >=fixed_min_exercise_accuracy. A fail after FIXED becomes REOPENED and increments
 reopened_count; replay chronological history to recover transitions even with backdated records.
+Refresh reconciles derived passes from stored grammar EXERCISE records using the
+existing exercise-hash/item-ID identity. Match exact item keys (uppercase code or
+normalized phrase) against actual failures dated at or before the exercise, not
+the cached first_seen value. Exercises retain their multi-item matching behavior;
+standalone PASS still rejects ambiguous targets. Lexical codes do not match lexical
+phrases merely because their error codes agree. Repair missing derived evidence
+across levels without reimport; remove only obsolete exercise-owned passes, never
+standalone PASS or receipts. Repeated refresh preserves pass IDs and unchanged
+status history; spacing, clean weeks and latest-failure boundaries still apply.
 
 Priority = fails_30d*w_fail_30d + fails_7d*w_fail_7d + bonus_reopened(if REOPENED)
 + bonus_severity2(if any severity 2 fail in 30d) - penalty_clean_14d(if no fail in 14d).
