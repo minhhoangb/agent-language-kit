@@ -68,12 +68,24 @@ class Vocabulary(Module):
         words = [self.describe(w, history.get(w['word'], []), end) for w in self.con.execute('SELECT * FROM vocab_bank')]
         return sorted((w for w in words if w['added_date'] <= end.isoformat()), key=lambda w: (w['added_date'], w['id']))
 
+    def reviews(self, end, word_id=None):
+        # Reconciled resets keep their source ERR's same-day position.
+        sql = '''SELECT r.* FROM vocab_reviews r LEFT JOIN inbox_records receipt
+                 ON receipt.line_hash=replace(r.line_hash, ':writing-reset', '')
+                 WHERE r.date<=?'''
+        params = [end.isoformat()]
+        if word_id is not None:
+            sql += ' AND r.word_id=?'
+            params.append(word_id)
+        return self.con.execute(sql+' ORDER BY r.date,coalesce(receipt.id,r.id),r.id', params)
+
     def snapshot(self,word,day):
         cfg = self.config['vocabulary']
         due = (date.fromisoformat(word['added_date'])+timedelta(days=cfg['leitner_intervals_days'][0])).isoformat()
         result = dict(box_recognize=1,box_use=1,due_recognize=due,due_use=due,passes_total=0,fails_total=0,last_review=None)
-        reviews = self.con.execute('SELECT * FROM vocab_reviews WHERE word_id=? AND date<=? ORDER BY date,id',(word['id'],day.isoformat()))
-        for review in reviews:
+        for review in self.reviews(day, word['id']):
+            if review['date'] < word['added_date']:
+                continue
             mode = review['mode']
             box = min(len(cfg['leitner_intervals_days']),result['box_'+mode]+1) if review['result']=='pass' else 1
             result['box_'+mode] = box
@@ -86,8 +98,16 @@ class Vocabulary(Module):
 
     def refresh(self):
         history = self.history()
+        errors = {}
+        for error in self.con.execute("SELECT * FROM errors WHERE result='fail' AND area IN ('vocab','collocation') AND date<=?", (self.today.isoformat(),)):
+            errors.setdefault(normalize(error['correct']), []).append(error)
         for stored in self.con.execute('SELECT * FROM vocab_bank').fetchall():
             word = self.describe(stored, history.get(stored['word'], []))
+            for error in errors.get(word['word'], []):
+                reset_hash = error['line_hash'] + ':writing-reset'
+                if error['date'] >= word['added_date'] and not self.con.execute('SELECT 1 FROM vocab_reviews WHERE line_hash=?', (reset_hash,)).fetchone():
+                    insert(self.con, 'vocab_reviews', dict(date=error['date'], level=self.level,
+                           line_hash=reset_hash, word_id=word['id'], mode='use', result='fail'))
             snap = self.snapshot(word,self.today)
             snap.update(added_date=word['added_date'], **{k: word[k] for k in METADATA})
             self.con.execute('UPDATE vocab_bank SET '+','.join(k+'=?' for k in snap)+' WHERE id=?',tuple(snap.values())+(word['id'],))

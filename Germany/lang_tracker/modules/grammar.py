@@ -71,14 +71,6 @@ class Grammar(Module):
                 self._pass(row,row['target'],row['source'])
             else:
                 insert(self.con,'errors',row)
-                # Kho từ có thể chưa được nhập; chỉ cập nhật từ đã tồn tại.
-                if row['area'] in ('vocab','collocation'):
-                    self.con.execute('UPDATE vocab_bank SET box_use=1,due_use=? WHERE word=?',
-                                     (row['date'],normalize(row['correct'])))
-                    word=self.con.execute('SELECT id FROM vocab_bank WHERE word=?',(normalize(row['correct']),)).fetchone()
-                    if word:
-                        insert(self.con,'vocab_reviews',dict(date=row['date'],level=self.config['levels']['vocabulary'],
-                               line_hash=row['line_hash']+':writing-reset',word_id=word['id'],mode='use',result='fail'))
 
     def _pass(self, row, target, source, allow_missing=False):
         matches = self.con.execute('SELECT * FROM errors WHERE result="fail" AND date<=? AND (code=? OR key=? OR lower(wrong)=?) ORDER BY date DESC,id DESC',

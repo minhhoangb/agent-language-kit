@@ -110,3 +110,130 @@ def test_older_recovery_preserves_newer_legacy_description_without_receipt(app):
     assert Vocabulary(con, cfg, TODAY).plan_items()['due']['recognize'] == []
     past = Vocabulary(con, cfg, date(2026, 12, 10))
     assert past.plan_items()['due']['recognize'][0]['grammar_info'] == 'der; Pl. Flüsse'
+
+
+LEXICAL_ERROR = ('@date 2026-12-04\n'
+                 'ERR | vocab | V-WRONGWORD | den Fluß | der FLUß | Der Fluß ist schön. | 1\n')
+
+
+@pytest.mark.parametrize('error_first', [False, True])
+def test_backdated_vocab_reconciles_lexical_reset_once(app, error_first):
+    cfg, con, send = app
+    for text in ([LEXICAL_ERROR, EARLY] if error_first else [EARLY, LEXICAL_ERROR]):
+        assert not send(text)['errors']
+    word = con.execute('SELECT * FROM vocab_bank').fetchone()
+    assert (word['added_date'], word['box_use'], word['due_use']) == ('2026-12-01', 1, '2026-12-04')
+    assert (word['box_recognize'], word['due_recognize']) == (1, '2026-12-02')
+    assert word['fails_total'] == 1
+    reviews = con.execute('SELECT * FROM vocab_reviews').fetchall()
+    assert len(reviews) == 1
+    assert reviews[0]['line_hash'].endswith(':writing-reset')
+    before = [tuple(r) for r in reviews]
+    module = Vocabulary(con, cfg, TODAY)
+    with con:
+        module.refresh()
+        module.refresh()
+    result = send(EARLY + LEXICAL_ERROR)
+    assert not result['errors'] and result['duplicates'] == 2
+    assert [tuple(r) for r in con.execute('SELECT * FROM vocab_reviews')] == before
+    word = module.words_at(TODAY)[0]
+    assert module.snapshot(word, date(2026, 12, 3))['fails_total'] == 0
+    assert module.snapshot(word, date(2026, 12, 4))['due_use'] == '2026-12-04'
+
+
+@pytest.mark.parametrize('error_first', [False, True])
+def test_reconciled_multiple_errors_replay_before_later_successes(app, error_first):
+    cfg, con, send = app
+    errors = (LEXICAL_ERROR + '@date 2026-12-07\n'
+              'ERR | collocation | V-COLLOC | ein Fluß | der Fluß | Der Fluß ist groß. | 2 | exercise\n')
+    for text in ([errors, EARLY] if error_first else [EARLY, errors]):
+        assert not send(text)['errors']
+    assert not send('@date 2026-12-03\nVTEST | der Fluß | use | pass\n'
+                    'VTEST | der Fluß | recognize | pass\n'
+                    '@date 2026-12-08\nVTEST | der Fluß | use | pass\n'
+                    '@date 2026-12-12\nVTEST | der Fluß | use | pass\n')['errors']
+    module = Vocabulary(con, cfg, TODAY)
+    word = module.words_at(TODAY)[0]
+    for day, box, due, failures in [
+        (3, 2, '2026-12-06', 0), (4, 1, '2026-12-04', 1),
+        (7, 1, '2026-12-07', 2), (8, 2, '2026-12-11', 2),
+        (12, 3, '2026-12-19', 2),
+    ]:
+        snap = module.snapshot(word, date(2026, 12, day))
+        assert (snap['box_use'], snap['due_use'], snap['fails_total']) == (box, due, failures)
+        assert (snap['box_recognize'], snap['due_recognize']) == (2, '2026-12-06')
+    assert con.execute('SELECT COUNT(*) FROM vocab_reviews').fetchone()[0] == 6
+
+
+@pytest.mark.parametrize('order,box,due', [
+    ('word-error-review', 2, '2026-12-07'),
+    ('error-word-review', 2, '2026-12-07'),
+    ('word-review-error', 1, '2026-12-04'),
+])
+def test_same_day_reset_keeps_original_receipt_order(app, order, box, due):
+    cfg, con, send = app
+    records = dict(word=EARLY, error=LEXICAL_ERROR,
+                   review='@date 2026-12-04\nVTEST | der Fluß | use | pass\n')
+    steps = order.split('-')
+    # In the delayed case, reconciliation runs after the same-batch VTEST exists.
+    assert not send(records[steps[0]])['errors']
+    assert not send(''.join(records[step] for step in steps[1:]))['errors']
+    module = Vocabulary(con, cfg, TODAY)
+    with con:
+        module.refresh()
+        module.refresh()
+    word = con.execute('SELECT * FROM vocab_bank').fetchone()
+    assert (word['box_use'], word['due_use'], word['passes_total'], word['fails_total']) == (box, due, 1, 1)
+    assert con.execute('SELECT COUNT(*) FROM vocab_reviews').fetchone()[0] == 2
+
+
+def test_reconciliation_uses_recovered_earliest_addition_and_cutoff(app):
+    cfg, con, send = app
+    assert not send(LATE + LEXICAL_ERROR)['errors']
+    module = Vocabulary(con, cfg, TODAY)
+    word = module.words_at(TODAY)[0]
+    assert module.snapshot(word, TODAY)['fails_total'] == 0
+    assert con.execute('SELECT COUNT(*) FROM vocab_reviews').fetchone()[0] == 0
+    assert not send(EARLY)['errors']
+    # The original bank date remains January; the recovered addition is December.
+    word = module.words_at(TODAY)[0]
+    assert (word['date'], word['added_date']) == ('2027-01-20', '2026-12-01')
+    assert module.snapshot(word, date(2026, 12, 3))['fails_total'] == 0
+    assert module.snapshot(word, date(2026, 12, 4))['fails_total'] == 1
+    assert con.execute('SELECT COUNT(*) FROM vocab_reviews').fetchone()[0] == 1
+
+
+@pytest.mark.parametrize('area,code,correct,qualifies', [
+    ('vocab', 'V-WRONGWORD', ' DER FLUß ', True),
+    ('collocation', 'V-COLLOC', 'der Fluß', True),
+    ('vocab', 'V-WRONGWORD', 'der Fluss', False),
+    ('vocab', 'V-WRONGWORD', 'Fluß', False),
+    ('spelling', 'S-SPELLING', 'der Fluß', False),
+    ('preposition', 'P-PREP-FIXED', 'der Fluß', False),
+])
+def test_reset_reconciliation_keeps_exact_documented_matching(app, area, code, correct, qualifies):
+    cfg, con, send = app
+    error = f'@date 2026-12-04\nERR | {area} | {code} | wrong | {correct} | Satz. | 1\n'
+    assert not send(error + EARLY)['errors']
+    word = con.execute('SELECT * FROM vocab_bank').fetchone()
+    assert word['due_use'] == ('2026-12-04' if qualifies else '2026-12-02')
+    assert word['fails_total'] == int(qualifies)
+
+
+def test_implicit_reset_is_not_a_real_vtest_attempt(app):
+    cfg, con, send = app
+    assert not send(LEXICAL_ERROR.replace('2026-12-04', '2026-12-12') + EARLY)['errors']
+    metrics = month_metrics(con, cfg, date(2026, 12, 1), TODAY)['vocabulary']
+    assert metrics['retention'] == {7: None, 30: None}
+    assert not send('@date 2026-12-13\nVTEST | der Fluß | use | fail\n')['errors']
+    word = con.execute('SELECT * FROM vocab_bank').fetchone()
+    assert (word['box_use'], word['due_use'], word['fails_total']) == (1, '2026-12-14', 2)
+
+
+def test_same_day_reconciled_reset_precedes_retention_attempt(app):
+    cfg, con, send = app
+    assert not send(LEXICAL_ERROR.replace('2026-12-04', '2026-12-12'))['errors']
+    assert not send(EARLY + '@date 2026-12-12\nVTEST | der Fluß | use | pass\n')['errors']
+    metrics = month_metrics(con, cfg, date(2026, 12, 1), TODAY)['vocabulary']
+    # The implicit failure breaks the 11-day gap before this real, same-day test.
+    assert metrics['retention'] == {7: None, 30: None}

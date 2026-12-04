@@ -161,12 +161,14 @@ def month_metrics(con,cfg,start,end):
     vm=Vocabulary(con,cfg,end)
     bank=vm.words_at(end)
     usable=sum(vm.snapshot(r,end)['box_use']>=cfg['vocabulary']['usable_box'] for r in bank)
-    reviews=[dict(r) for r in con.execute('SELECT * FROM vocab_reviews WHERE date<=? ORDER BY date,id',(end.isoformat(),))]
+    reviews=vm.reviews(end)
     previous={(r['id'],mode):date.fromisoformat(r['added_date']) for r in bank for mode in ('recognize','use')}
     retention={7:[],30:[]}
     for review in reviews:
         key=(review['word_id'],review['mode'])
         day=date.fromisoformat(review['date'])
+        if key not in previous or day < previous[key]:
+            continue
         gap=(day-previous.get(key,day)).days
         if start<=day<=end and not review['line_hash'].endswith(':writing-reset'):
             for interval in retention:

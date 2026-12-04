@@ -174,6 +174,14 @@ example, word level, origin, grammar_info. Warn but accept nouns lacking article
 grammar_info. Recognize/use have independent boxes1..5 and due dates; new words
 start1 and due tomorrow. Pass moves up (max5), fail resets1; intervals in config.
 If ERR vocab/collocation correct matches a bank word, reset use to1 due that date.
+Refresh reconciles qualifying fail events on or after the earliest word addition
+and through today, including ERR imported before its backdated VOCAB. Each source
+ERR produces at most one implicit `:writing-reset` review; PASS does not reset.
+Replay by study date, then source inbox receipt ID for same-day events, so delayed
+resets retain their position relative to real VTEST attempts. Legacy reviews
+without receipts fall back to review ID; missing same-day provenance cannot be
+reconstructed. Historical snapshots exclude events before addition or after the
+cutoff. Implicit resets remain distinct from real VTEST attempts in retention.
 Store above-level words but do not schedule them; cap weekly new-word selection.
 State: due counts separately, max5 due words/meanings, top5 forgotten, box counts,
 usable words versus target. Historical eligibility must use review history.
