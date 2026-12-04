@@ -38,6 +38,7 @@ are study budgets, not extra chats. Only assessed exercises create READ results.
 - Preserve `{Skill}/{Level}/`: Grammar, Listening, Reading, Speaking, Vocabulary, Writing; levels A1/A2/B1/B2/C1. Each skill has its own current level in `config.yaml`.
 - Keep skill-specific tracking units, scores, priorities, state, and eligibility separate; share infrastructure only. Do not impose one assessment formula on all skills.
 - Grammar/lexical errors alone use NEW/ACTIVE/PRACTICING/FIXED/REOPENED. Count grammar/punctuation/cohesion/style by code, lexical/preposition/spelling errors by normalized wrong phrase. Vocabulary-bank recognize/use schedules are independent.
+- Grammar lifecycle counts PASS/EXERCISE only on dates strictly later than the latest ERR. A failure invalidates all same-day successes; replay failures first to avoid transient FIXED/REOPENED states. Receipt order is ingestion order, not attempt order. Preserve this date-only policy for refresh and historical replay.
 - English Writing scoring requires reference/rubrics/writing.md; the inline prompt table is a summary. Read the rubric with workspace access; if unavailable, continue unscored practice.
 - Writing tracks six dimensions, recurring issues, unresolved old errors, weak/neglected dimensions, reduced effort on stable dimensions, one time-appropriate task, and end-session progress. Do not default every session to grammar/vocabulary.
 - Listening/Speaking are self-reported journals, not generated lessons, speech recognition, or automatic pronunciation assessment.

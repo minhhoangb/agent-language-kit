@@ -12,7 +12,7 @@ def item_key(event):
 
 
 def lifecycle(events, today, config):
-    """Hàm thuần: pass phải sau lần sai cuối và cách nhau đủ số ngày."""
+    """Count spaced passes on strictly later dates than the latest failure."""
     fails, passes, last_fail, reopened = 0, [], None, 0
     status = 'NEW'
     def can_fix(day):
@@ -23,8 +23,8 @@ def lifecycle(events, today, config):
             if not selected or (passed - selected[-1]).days >= config['pass_spacing_days']:
                 selected.append(passed)
         return len(selected) >= config['fixed_min_passes']
-    for event in sorted(enumerate(events), key=lambda pair: (pair[1]['date'], pair[0])):
-        event = event[1]
+    # Dates carry no attempt sequence; a failure invalidates all same-day passes.
+    for event in sorted(events, key=lambda e: (e['date'], e['result'] != 'fail')):
         day = date.fromisoformat(event['date'])
         if day > today: continue
         if can_fix(day): status = 'FIXED'
@@ -33,7 +33,7 @@ def lifecycle(events, today, config):
             last_fail, passes = day, []
             fails += 1
             status = 'REOPENED' if reopened else ('ACTIVE' if fails >= config['active_after_fails'] else 'NEW')
-        elif last_fail is not None:
+        elif last_fail is not None and day > last_fail:
             passes.append(day)
     if can_fix(today): status = 'FIXED'
     return status, reopened
@@ -75,13 +75,13 @@ class TrackerModule(Module):
             if event['correct'] / event['total'] < self.cfg['grammar']['fixed_min_exercise_accuracy']: continue
             for key, events in histories.items():
                 if key[1] == event['code_or_topic'] and any(e['date'] <= event['date'] for e in events):
+                    # Lifecycle uses dates, never unrelated error/exercise IDs or import order.
                     events.append(dict(date=event['date'], result='pass', severity=1, source='exercise'))
         return histories
 
     def refresh(self):
         histories = self.histories()
         for (area, key), events in histories.items():
-            events.sort(key=lambda e: (e['date'], e.get('id', 10**12)))
             fails = [e for e in events if e['result'] == 'fail']
             if not fails: continue
             status, reopened = lifecycle(events, self.today, self.cfg['grammar'])
