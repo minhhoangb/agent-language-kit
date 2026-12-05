@@ -113,10 +113,10 @@ def status(cfg, db, today):
 
 def parser_for_cli():
     parser = argparse.ArgumentParser(description='Theo dõi học tiếng Anh, lưu dữ liệu tại máy.', epilog='Ví dụ: python tracker.py state writing')
-    parser.add_argument('--config', type=Path, default=Path(__file__).resolve().parents[1] / 'config.yaml', help='Đường dẫn config.yaml (đặt trước tên lệnh)')
+    parser.add_argument('--config', type=Path, help='Đường dẫn config.yaml (đặt trước tên lệnh; mặc định tại thư mục chương trình)')
     sub = parser.add_subparsers(dest='command', required=True, title='Các lệnh')
     init = sub.add_parser('init', help='Tạo cấu trúc còn thiếu', description='Khởi tạo, không ghi đè file đang có.')
-    init.add_argument('--root', type=Path, default=None, help='Thư mục gốc; mặc định root trong config hoặc thư mục chương trình')
+    init.add_argument('--root', type=Path, default=None, help='Thư mục gốc; mặc định thư mục chương trình, hoặc root trong --config được chỉ định rõ')
     for command, text in [('doctor','Kiểm tra cài đặt'), ('ingest','Nhập kết quả từ inbox.txt'), ('watch','Tự nhập khi inbox thay đổi'), ('status','Xem tổng quan tiến bộ'), ('plan','Sinh kế hoạch tuần'), ('export','Xuất lại Excel'), ('backup','Sao lưu DB')]:
         sub.add_parser(command, help=text, description=text)
     state = sub.add_parser('state', help='Tạo trạng thái ngắn cho AI', description='Tạo state.md tại mức hiện tại.')
@@ -135,14 +135,16 @@ def parser_for_cli():
 
 def main(argv=None):
     args = parser_for_cli().parse_args(argv)
+    config = args.config or Path(__file__).resolve().parents[1] / 'config.yaml'
     try:
         if args.command == 'init':
             root = args.root
-            if root is None: root = load_config(args.config)['root'] if args.config.exists() else args.config.parent
+            if root is None:
+                root = load_config(config)['root'] if args.config is not None and config.exists() else config.parent
             cfg = initialize(root)
             print('Đã khởi tạo tại ' + cfg['root']); return 0
         with warnings.catch_warnings(record=True) as notices:
-            warnings.simplefilter('always'); cfg = load_config(args.config)
+            warnings.simplefilter('always'); cfg = load_config(config)
         for warning in notices: print('Cảnh báo: ' + str(warning.message))
         if args.command == 'watch': return watch(cfg)
         if args.command in ('promote', 'demote'):

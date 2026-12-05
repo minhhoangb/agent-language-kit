@@ -107,7 +107,7 @@ def _initial_config(root):
         raise ValueError(
             f'root trong {config} trỏ tới {cfg["root"]}, khác thư mục khởi tạo {root}. '
             'Chưa mở DB hay tạo tệp. Nếu khởi tạo bản sao, hãy sửa root trong config.yaml; '
-            'nếu muốn dùng dataset đã cấu hình, chạy init không có --root. '
+            f'nếu muốn dùng dataset đã cấu hình, chạy --config "{config}" init. '
             'Cấu hình hiện có được giữ nguyên.'
         )
     return cfg
