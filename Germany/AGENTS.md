@@ -8,6 +8,10 @@ Scope: this project and its subdirectories only. Work from `D:/Language/Germany`
 Do not inspect/edit sibling English/Spanish projects unless the user explicitly
 requests cross-project work. Keep all runtime writes beneath the configured root.
 
+## Learner goals
+
+At session entry, read `progress/goals.md` if present; reuse it while current. Capture learner-supplied goals using [the shared goal protocol](../docs/learning-goals.md) and [local template](reference/goals-template.md). Read topic details only when needed; never reload the full source by default. Desired levels are not assessed levels. Goals remain personal files under `progress/`; no CLI/config/assessment changes are implied.
+
 ## Current product
 The offline Python CLI is implemented; do not restart M1–M6 or recreate learner
 data. Read `CODEX_SPEC_germany_tracker.md` for requirements and `README.md` for

@@ -32,6 +32,8 @@ that prevent safe work; settle routine implementation choices with the smallest 
 
 ## 1. Runtime and architecture
 
+Learner goals are agent-managed Markdown, defined in [the goal protocol](../../docs/learning-goals.md): `progress/goals.md` is a short English destination brief; topic details and preserved sources are read on demand. Goals do not establish current levels, create study results, modify thresholds or integrate automatically with CLI context/plans/reports. See `../reference/goals-template.md`. Existing assessment and level-confirmation rules remain authoritative.
+
 Windows 10/11, Python 3.10+. Use standard library, pathlib, sqlite3, explicit UTF-8; inbox accepts utf-8-sig/BOM/CRLF.
 Only external dependencies: PyYAML, openpyxl, pytest (tests). No ORM, heavy framework, GUI, speech recognition,
 automatic pronunciation assessment, AI/API calls or runtime network dependency. Scripts do not generate lessons.

@@ -20,6 +20,9 @@ it stores, counts, schedules, summarizes and exports. SQLite is authoritative;
 Excel is a read/filter export, never an input. AI uses compact state, not the full DB.
 
 ## 1. Language and output audiences
+
+Learner goals are agent-managed Markdown, defined in [the goal protocol](../docs/learning-goals.md): `progress/goals.md` is a short English destination brief; topic details and preserved sources are read on demand. Goals do not establish current levels, create study results, modify thresholds or integrate automatically with CLI context/plans/reports. See `reference/goals-template.md`. Existing assessment and level-confirmation rules remain authoritative.
+
 - English: AGENTS.md, current specification, technical implementation plan, tutoring
   prompts, rubrics, error-code descriptions, generated state.md and plan-*-ai.md.
 - README files use English (user decision, 2026-12-04).

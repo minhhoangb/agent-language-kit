@@ -12,6 +12,8 @@ Do not add AI API calls, runtime networking, a GUI/web app, generated lessons in
 
 ## 2. Language and simplicity
 
+Learner goals are agent-managed Markdown, defined in [the goal protocol](../docs/learning-goals.md): `progress/goals.md` is a short English destination brief; topic details and preserved sources are read on demand. Goals do not establish current levels, create study results, modify thresholds or integrate automatically with CLI context/plans/reports. See `reference/goals-template.md`. Existing assessment and level-confirmation rules remain authoritative.
+
 - English: AGENTS/specification, `prompts/*.md`, rubric/reference descriptions, every generated `state.md`, and `progress/plan-YYYY-Www-ai.md`.
 - README files use English (user decision, 2026-12-04).
 - Vietnamese: user conversation, CLI help/errors/status/eligibility, human weekly plans, monthly reports, and level-history reports. English prompts must ask the chat AI to teach/explain in Vietnamese.

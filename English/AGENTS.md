@@ -4,6 +4,10 @@
 
 The opened folder already selects English; do not ask for a language or scan siblings. For chat-first tutoring, follow `../AGENTS.md` once if not already loaded. Handle files/commands for the learner; read only this skill's context. The specifications below are for maintenance, not every lesson.
 
+## Learner goals
+
+At session entry, read `progress/goals.md` if present; reuse it while current. Capture learner-supplied goals using [the shared goal protocol](../docs/learning-goals.md) and [local template](reference/goals-template.md). Read topic details only when needed; never reload the full source by default. Desired levels are not assessed levels. Goals remain personal files under `progress/`; no CLI/config/assessment changes are implied.
+
 ## Scope and status
 
 Applies to this English project and its subdirectories, not sibling Germany/Spanish projects. Open `D:/Language/English` as the Codex project/working directory so this guidance is discovered.

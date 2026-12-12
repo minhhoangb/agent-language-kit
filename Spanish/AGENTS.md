@@ -8,6 +8,10 @@ Scope: `D:/Language/Spanish` and its subdirectories only. Open this directory as
 the Codex project. Do not inspect/edit sibling language projects unless the user
 explicitly requests cross-project work. Keep all runtime writes under this root.
 
+## Learner goals
+
+At session entry, read `progress/goals.md` if present; reuse it while current. Capture learner-supplied goals using [the shared goal protocol](../docs/learning-goals.md) and [local template](reference/goals-template.md). Read topic details only when needed; never reload the full source by default. Desired levels are not assessed levels. Goals remain personal files under `progress/`; no CLI/config/assessment changes are implied.
+
 ## Existing product
 This is an implemented offline Python CLI; inspect the current code, config,
 README and local specification if present before changing anything. Do not

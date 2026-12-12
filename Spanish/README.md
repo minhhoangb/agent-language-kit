@@ -10,6 +10,12 @@ Skills without evidence remain unassessed. Listening/Speaking are self-reported 
 
 See the [shared onboarding guide](../README.md). With workspace access, you only chat and complete exercises; the agent handles path configuration, environment checks, and saving real results. The command and copying instructions below are for technical use or chats without workspace access; you do not need to perform them during agent-managed lessons. Never import documentation examples as study results.
 
+## Your Spanish goals
+
+Tell the agent your desired level, practical uses or priorities, or send a readable document and say “This is my Spanish goal.” No special format is required. The agent preserves the source and saves a short English brief at `progress/goals.md`, with exact criteria in topic files read only when needed. Long documents are not loaded every lesson. These personal files stay outside Git under `progress/`.
+
+The [goal template](reference/goals-template.md) and [agent protocol](../docs/learning-goals.md) describe the format. Goals are separate from assessed levels; they do not change config or promotion rules. The agent reads the brief alongside skill context; CLI bundles, plans and reports do not automatically include it.
+
 ## Running from another directory
 
 Use the full path to the Spanish project's `run.bat` in PowerShell; you do not need to change directories first:

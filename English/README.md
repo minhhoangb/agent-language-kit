@@ -10,6 +10,12 @@ Skills without evidence remain unassessed. Listening/Speaking are self-reported 
 
 See the [shared onboarding guide](../README.md). The agent handles path configuration, environment checks, and saving real results. The command and copying instructions below are for technical use or chats without workspace access; you do not need to perform them during agent-managed lessons. Never import documentation examples as study results.
 
+## Your English goals
+
+Tell the agent your desired level, practical uses or priorities, or send a readable document and say “This is my English goal.” No special format is required. The agent preserves the source and saves a short English brief at `progress/goals.md`, with exact criteria in topic files read only when needed. Long documents are not loaded every lesson. These personal files stay outside Git under `progress/`.
+
+The [goal template](reference/goals-template.md) and [agent protocol](../docs/learning-goals.md) describe the format. Goals are separate from assessed levels; they do not change config or promotion rules. The agent reads the brief alongside skill context; CLI bundles, plans and reports do not automatically include it.
+
 ## Language conventions
 
 - **English documentation and AI context:** this README, `prompts/*.md`, `reference/error_codes.md`, `reference/rubrics/writing.md`, every `state.md`, and `progress/plan-YYYY-Www-ai.md`. AI context is concise to reduce the amount of text to paste.

@@ -23,6 +23,14 @@ You and the AI agree on starting levels together. The levels supplied with the p
 
 The AI will prepare the files needed to save your results. You do not need to create them yourself or know how to code.
 
+## Tell the AI your learning goals
+
+Send a message or a readable document and say “This is my goal.” Each language keeps its own destination, such as a desired level, practical uses and skill priorities. You do not need to format or shorten the document yourself.
+
+The agent reads a long document once, preserves the original, and saves a short English brief in that language's `progress/goals.md`. Exact criteria stay in small topic files read only when needed. Ordinary sessions use the brief, not the full source. Translation alone does not ensure fewer tokens; selecting the essential information does.
+
+Unknown deadlines and available time remain unknown. Goals guide lessons; they do not establish current ability or automatically change levels. Personal goal files stay under the Git-ignored `progress/` directory. See the [agent goal protocol](docs/learning-goals.md) for details.
+
 ## What happens during a lesson?
 
 Simply tell the AI what you want to study or how much time you have, for example:

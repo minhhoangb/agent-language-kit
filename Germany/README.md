@@ -12,6 +12,12 @@ See the [shared onboarding guide](../README.md). With workspace access, you only
 
 **Language conventions:** this README is in English. AI-facing files (`AGENTS.md`, technical specifications, `prompts/`, `reference/`, `state.md`, and `*-ai.md` plans) use concise English. In the manual fallback, paste them unchanged; the AI must still explain in Vietnamese and use German examples. CLI messages, learner plans, and reports remain in Vietnamese. Stored study content and Vietnamese vocabulary meanings are preserved.
 
+## Your German goals
+
+Tell the agent your desired level, practical uses or priorities, or send a readable document and say “This is my German goal.” No special format is required. The agent preserves the source and saves a short English brief at `progress/goals.md`, with exact criteria in topic files read only when needed. Long documents are not loaded every lesson. These personal files stay outside Git under `progress/`.
+
+The [goal template](reference/goals-template.md) and [agent protocol](../docs/learning-goals.md) describe the format. Goals are separate from assessed levels; they do not change config or promotion rules. The agent reads the brief alongside skill context; CLI bundles, plans and reports do not automatically include it.
+
 ## Running from another directory
 
 Use the full path to the Germany project's `run.bat` in PowerShell; you do not need to change directories first:
