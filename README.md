@@ -30,9 +30,9 @@ Use any AI you prefer. These are suggested starting points for this project; mod
 | AI / Agent | Recommended model | Effort |
 | --- | --- | --- |
 | Codex | GPT-6.1 Sol | Medium |
-| [Antigravity](https://antigravity.google/docs/models/) | Gemini 4 Hydrogen | Medium |
-| [Claude](https://platform.claude.com/docs/en/build-with-claude/effort) | Claude Sonnet 5.5 | Medium |
-| [DeepSeek](https://api-docs.deepseek.com/guides/thinking_mode/) | DeepSeek V4 Flash | Low; High for detailed assessment |
+| Antigravity | Gemini 4 Hydrogen | Medium |
+| Claude | Claude Sonnet 5.5 | Medium |
+| DeepSeek | DeepSeek V4 Flash | Low; High for detailed assessment |
 
 Automatic progress tracking requires an agent setup that can read and write project files and run the tracker.
 
