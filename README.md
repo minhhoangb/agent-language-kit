@@ -23,6 +23,19 @@ You and the AI agree on starting levels together. The levels supplied with the p
 
 The AI will prepare the files needed to save your results. You do not need to create them yourself or know how to code.
 
+## Recommended AI models and effort
+
+Use any AI you prefer. These are suggested starting points for this project; model availability and effort controls depend on your app and plan.
+
+| AI / Agent | Recommended model | Effort |
+| --- | --- | --- |
+| Codex | GPT-6.1 Sol | Medium |
+| [Antigravity](https://antigravity.google/docs/models/) | Gemini 4 Hydrogen | Medium |
+| [Claude](https://platform.claude.com/docs/en/build-with-claude/effort) | Claude Sonnet 5.5 | Medium |
+| [DeepSeek](https://api-docs.deepseek.com/guides/thinking_mode/) | DeepSeek V4 Flash | Low; High for detailed assessment |
+
+Automatic progress tracking requires an agent setup that can read and write project files and run the tracker.
+
 ## Tell the AI your learning goals
 
 Send a message or a readable document and say “This is my goal.” Each language keeps its own destination, such as a desired level, practical uses and skill priorities. You do not need to format or shorten the document yourself.
